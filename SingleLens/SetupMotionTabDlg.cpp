@@ -380,6 +380,7 @@ void CSetupMotionTabDlg::OnBtnAbsMoveClick(UINT nID)
 			AfxMessageBox("Feeder Y Ready 위치가 아닙니다. 확인 후 진행하세요.");
 			return;
 		}
+		g_objAJinAXL.Move_Absolute(nStartAx + ID, dDist);
 	}
 	else
 	{
