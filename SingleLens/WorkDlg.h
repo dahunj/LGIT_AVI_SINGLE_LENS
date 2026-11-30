@@ -161,7 +161,6 @@ protected:
 	afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
 
 private:
-
 	BOOL	m_bShowWindow;
 
 	BOOL	m_bAutoRunning;
@@ -179,7 +178,6 @@ private:
 
 	BOOL	m_bLoadCVRun;
 	BOOL	m_bUnloadCVRun;
-	
 
 	DY_DATA_00 *m_pDY00;
 	DY_DATA_01 *m_pDY01;

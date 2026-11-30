@@ -66,6 +66,9 @@ public:
 	void Begin_MainRunThread();
 	void End_MainRunThread(DWORD dwWait);
 
+	void Begin_UnloadCVThread();
+	void End_UnloadCVThread(DWORD dwWait);
+	
 	BOOL Is_MainThreadRun() { return m_bThreadMainRun; }
 
 	void Reset_MainRunCase();

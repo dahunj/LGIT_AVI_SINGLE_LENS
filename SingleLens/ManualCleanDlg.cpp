@@ -194,6 +194,24 @@ void CManualCleanDlg::OnBtnCleanerIOClick(UINT nID)
 	{
 		pDY02->oCleanerBtmFwd = FALSE; pDY02->oCleanerBtmBwd = TRUE;
 	}
+
+	if(nIndex == eCleanerIO::TopBlowOn)
+	{
+		pDY02->oCleanerTopBlowOn = TRUE; pDY02->oCleanerTopBlowOff = FALSE;
+	}
+	if(nIndex == eCleanerIO::TopBlowOff)
+	{
+		pDY02->oCleanerTopBlowOn = FALSE; pDY02->oCleanerTopBlowOff = TRUE;
+	}
+	if(nIndex == eCleanerIO::BtmBlowOn)
+	{
+		pDY02->oCleanerBtmBlowOn = TRUE; pDY02->oCleanerBtmBlowOff = FALSE;
+	}
+	if(nIndex == eCleanerIO::BtmBlowOff)
+	{
+		pDY02->oCleanerBtmBlowOn = FALSE; pDY02->oCleanerBtmBlowOff = TRUE;
+	}
+
 	g_objAJinAXL.Write_Output(2);
 
 	m_strLog.Format("[Manual Cleaner IO] Cleaner IO (%d) Click", nIndex);

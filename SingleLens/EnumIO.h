@@ -99,6 +99,10 @@ struct eCleanerIO
 		BtmUp = 5,
 		BtmFwd = 6,
 		BtmBwd = 7, 
+		TopBlowOn = 8,
+		TopBlowOff = 9,
+		BtmBlowOn = 10,
+		BtmBlowOff = 11,
 	};
 };
 

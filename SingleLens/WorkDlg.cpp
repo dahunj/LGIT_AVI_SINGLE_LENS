@@ -435,7 +435,7 @@ void CWorkDlg::OnTimer(UINT_PTR nIDEvent)
 						
 			//If it was running before Stop, then run again 
 			if (m_bLoadCVRun ) g_objCommon.Set_LoadCVRunCW(); theApp.uSleep(5);
-			if (m_bUnloadCVRun) g_objCommon.Set_UnloadCVRunCW(); theApp.uSleep(5);
+			if (m_bUnloadCVRun) g_objSequenceMain.Begin_UnloadCVThread();				
 			m_bLoadCVRun = FALSE;
 			m_bUnloadCVRun = FALSE;
 

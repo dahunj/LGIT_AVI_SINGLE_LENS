@@ -550,7 +550,7 @@ UINT CSequenceMain::Thread_UnloadCV(LPVOID lpVoid)
 	while(TRUE)
 	{
 		theApp.DoEvents();
-		if(GetTickCount() - dwTick > 5000)
+		if(GetTickCount() - dwTick > 12000)
 		{
 			g_objCommon.Set_UnloadCVStop();
 			break;
@@ -583,8 +583,7 @@ BOOL CSequenceMain::LotEnd_Run()
 		g_dlgWork.InsertMGZTestInfo(144);
 		return FALSE;
 	}
-
-
+	
 	if (gData.bCycleStop) g_dlgWork.PostMessage(UM_RESET_CYCLE_STOP, NULL, NULL);
 
 	gData.bFirstLotStart = FALSE;
@@ -1612,7 +1611,7 @@ BOOL CSequenceMain::MZElevRun()
 			g_dlgWork.PostMessage(UM_UPDATE_MZ_INFO,eMZ::Unload, NULL);
 
 			g_objCommon.Set_ElevCVRunCW();
-			theApp.uSleep(5);
+			theApp.uSleep(1);
 			m_pThreadUnloadCV = AfxBeginThread(Thread_UnloadCV, NULL);
 
 			m_nMZElevCase++;m_nMZElevLoop.Set_LoopTime(gData.nLTime[eLT::CV]);
@@ -4737,8 +4736,7 @@ BOOL CSequenceMain::UnloadConveyorRun()
 	case 2:
 		if(nMZCntPre < 4)
 		{
-			dwTick = GetTickCount();
-			g_objCommon.Set_UnloadCVRunCW();
+			dwTick = GetTickCount();			
 			m_nIndexTLoop.Takt_Save(10, m_nUnloadConveyorCase, "");
 			m_nUnloadConveyorCase++; m_nUnloadConveyorLoop.Set_LoopTime(gData.nLTime[eLT::CV]);
 		}	
@@ -4887,6 +4885,20 @@ void CSequenceMain::End_MainRunThread(DWORD dwWait)
 	}
 }
 
+
+void CSequenceMain::Begin_UnloadCVThread()
+{
+	if(m_pThreadUnloadCV) End_UnloadCVThread(3000);
+	m_pThreadUnloadCV = AfxBeginThread(Thread_UnloadCV, NULL);
+}
+
+void CSequenceMain::End_UnloadCVThread(DWORD dwWait)
+{
+	if(m_pThreadUnloadCV)
+	{
+		WaitForSingleObject(m_pThreadUnloadCV->m_hThread, dwWait);
+	}
+}
 
 
 BOOL CSequenceMain::Check_IndexDone()

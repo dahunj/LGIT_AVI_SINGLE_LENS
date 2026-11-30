@@ -343,7 +343,7 @@ typedef union tag_DY_DATA_02 {
 		DWORD oCleanerTopUp : 1;								// Y0209
 		DWORD oCleanerTopFwd : 1;											// Y0210
 		DWORD oCleanerTopBwd : 1;											// Y0211
-		DWORD oCleanerTopBlow : 1;											// Y0212
+		DWORD oCleanerTopBlowOn : 1;											// Y0212
 		DWORD oCleanerTopBlowOff : 1;											// Y0213
 		DWORD o0214 : 1;					// Y0214
 		DWORD o0215 : 1;					// Y0215
