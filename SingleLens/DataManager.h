@@ -60,8 +60,7 @@ typedef struct tag_EQUIP_DATA {
 	BOOL	bTower[6][4];		// [0:None,1:Init,2:Ready,3:Run,4:Alarm,5:Error][0:Green,1:Yellow,2:Red,3:Flicker]
 	BOOL	bBuzzer[5][6];		// [0::Alarm,1:Error,2:LotEnd,3:CapTray,4:ShipTray][0:Bit0,1:Bit1,2:Bit2,3:Bit3,4:Bit4,5:Flicker]
 	
-	CString	sPassword;
-		
+	CString	sPassword;		
 
 	BOOL	bResultTestUse;		// Result Test Use
 	int		nResultTestNg;		// Result Test Ng Ratio (0~100)
@@ -97,9 +96,7 @@ typedef struct tag_EQUIP_DATA {
 	int		nVisionDir;
 
 	int		nMarkCount;
-	int		nMarkTimeout;
-
-	
+	int		nMarkTimeout;	
 
 } EQUIP_DATA;
 

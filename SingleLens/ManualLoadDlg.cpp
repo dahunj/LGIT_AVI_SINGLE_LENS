@@ -194,11 +194,7 @@ void CManualLoadDlg::OnBtnFeederYClick(UINT nID)
 {
 	if (!g_objCommon.Check_MainDoor()) return;
 		
-	if(!g_objCommon.Check_Position(AX_ZIG_PICKER_Z, eZigPicker_Z::Ready))
-	{
-		AfxMessageBox("Feeder Y Ready 위치가 아닙니다. 확인 후 진행하세요."); return;
-	}
-
+	
 	int nIndex = nID - IDC_BTN_FEEDER_Y_0;
 
 	if(nIndex == eFeeder_Y::Ready)
@@ -207,10 +203,39 @@ void CManualLoadDlg::OnBtnFeederYClick(UINT nID)
 	}
 	if(nIndex == eFeeder_Y::MZReady)
 	{
+		if(!g_objCommon.Check_Position(AX_ZIG_FEEDER_X, eFeeder_X::MZReady))
+		{
+			AfxMessageBox("Feeder X Ready MZ 위치가 아닙니다. 확인 후 진행하세요."); return;
+		}
+		double dPosZ = g_objAJinAXL.Get_Position(AX_MZ_ELEVATOR_Z);
+
+		MOVE_DATA * m_pMoveData = g_objDataManager.Get_pMoveData();
+		EQUIP_DATA * m_pEquipData = g_objDataManager.Get_pEquipData();
+
+		dPosZ -= m_pMoveData->dMZElevZ[eElv_Z::Down];
+		if(fmod(dPosZ, m_pEquipData->dElevPitchZ) != 0)
+		{
+			AfxMessageBox("MZ Elevator Z CtZig Slot 위치가 아닙니다. 확인 후 진행하세요."); return;
+		}
 		g_objCommon.Move_Position(AX_ZIG_FEEDER_Y, eFeeder_Y::MZReady);
 	}	
 	if(nIndex == eFeeder_Y::MZLoad)
 	{
+		if(!g_objCommon.Check_Position(AX_ZIG_FEEDER_X, eFeeder_X::MZLoad))
+		{
+			AfxMessageBox("Feeder X Load MZ 위치가 아닙니다. 확인 후 진행하세요."); return;
+		}
+
+		MOVE_DATA * m_pMoveData = g_objDataManager.Get_pMoveData();
+		EQUIP_DATA * m_pEquipData = g_objDataManager.Get_pEquipData();
+
+		double dPosZ = g_objAJinAXL.Get_Position(AX_MZ_ELEVATOR_Z);
+		dPosZ -= m_pMoveData->dMZElevZ[eElv_Z::Down];
+		if(fmod(dPosZ, m_pEquipData->dElevPitchZ) != 0)
+		{
+			AfxMessageBox("MZ Elevator Z CtZig Slot 위치가 아닙니다. 확인 후 진행하세요."); return;
+		}
+
 		g_objCommon.Move_Position(AX_ZIG_FEEDER_Y, eFeeder_Y::MZLoad);
 	}
 	if(nIndex == eFeeder_Y::TrayOpen)
@@ -286,21 +311,59 @@ void CManualLoadDlg::OnBtnPickerZClick(UINT nID)
 	if (!g_objCommon.Check_MainDoor()) return;
 	
 	int nIndex = nID - IDC_BTN_PICKER_Z_0;
-
+	
 	if(nIndex == eZigPicker_Z::Ready)
 	{
 		g_objCommon.Move_Position(AX_ZIG_PICKER_Z, eZigPicker_Z::Ready);
 	}
 	if(nIndex == eZigPicker_Z::LoadDown)
 	{
+		if(!g_objCommon.Check_Position(AX_ZIG_FEEDER_X, eFeeder_X::TrayGrip))
+		{
+			AfxMessageBox("Feeder X TrayGrip 위치 아닙니다.");
+			return;
+		}
+		if(!g_objCommon.Check_Position(AX_ZIG_FEEDER_Y, eFeeder_Y::Ready))
+		{
+			AfxMessageBox("Feeder Y Ready 위치 아닙니다.");
+			return;
+		}
+		if(!g_objCommon.Check_Position(AX_ZIG_PICKER_Y, eZigPicker_Y::Load))
+		{
+			AfxMessageBox("TrayPicker Y - Load 위치 아닙니다.");
+			return;
+		}
+
 		g_objCommon.Move_Position(AX_ZIG_PICKER_Z, eZigPicker_Z::LoadDown);
 	}	
 	if(nIndex == eZigPicker_Z::IndexLoad)
 	{
+		if(!g_objCommon.Check_Position(AX_MAIN_INDEX_R, eIndex_R::Ready))
+		{
+			AfxMessageBox("Index R축 각 회전 위치에서 벗어났습니다.");
+			return;
+		}
+		if(!g_objCommon.Check_Position(AX_ZIG_PICKER_Y, eZigPicker_Y::Index))
+		{
+			AfxMessageBox("TrayPicker Y - Index 위치 아닙니다.");
+			return;
+		}
+
 		g_objCommon.Move_Position(AX_ZIG_PICKER_Z, eZigPicker_Z::IndexLoad);
 	}
 	if(nIndex == eZigPicker_Z::IndexUnload)
 	{
+		if(!g_objCommon.Check_Position(AX_MAIN_INDEX_R, eIndex_R::Ready))
+		{
+			AfxMessageBox("Index R축 각 회전 위치에서 벗어났습니다.");
+			return;
+		}
+		if(!g_objCommon.Check_Position(AX_ZIG_PICKER_Y, eZigPicker_Y::Index))
+		{
+			AfxMessageBox("TrayPicker Y - Index 위치 아닙니다.");
+			return;
+		}
+
 		g_objCommon.Move_Position(AX_ZIG_PICKER_Z, eZigPicker_Z::IndexUnload);
 	}
 
