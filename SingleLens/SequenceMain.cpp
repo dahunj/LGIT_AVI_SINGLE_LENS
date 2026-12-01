@@ -4686,7 +4686,7 @@ BOOL CSequenceMain::MainIndexRun()
 
 BOOL CSequenceMain::UnloadConveyorRun()
 {
-	static int nMZCntPre = 0, nMZCntPost = 0;
+	static BOOL bMZExist[5] = {FALSE, FALSE, FALSE, FALSE, FALSE };
 	static int nDetectCnt[6] = {0,0,0,0,0,0};
 
 	static DWORD dwTick;
@@ -4709,81 +4709,99 @@ BOOL CSequenceMain::UnloadConveyorRun()
 		if(m_pDX01->iUldCvMZExist1L)
 		{
 			nDetectCnt[0]++;
-			if(nDetectCnt[0] > 5){ nMZCntPre++; nDetectCnt[0] = 0; }
+			if(nDetectCnt[0] > 5){ bMZExist[0] = TRUE;  nDetectCnt[0] = 0; }
 		}
 		if(m_pDX01->iUldCvMZExist2)
 		{
 			nDetectCnt[1]++;
-			if(nDetectCnt[1] > 5){ nMZCntPre++; nDetectCnt[1] = 0; }
+			if(nDetectCnt[1] > 5){ bMZExist[1] = TRUE; nDetectCnt[1] = 0; }
 		}
 		if(m_pDX01->iUldCvMZExist3)
 		{
 			nDetectCnt[2]++;
-			if(nDetectCnt[2] > 5){ nMZCntPre++; nDetectCnt[2] = 0; }
+			if(nDetectCnt[2] > 5){ bMZExist[2] = TRUE;  nDetectCnt[2] = 0; }
 		}
 		if(m_pDX01->iUldCvMZExist4)
 		{
 			nDetectCnt[3]++;
-			if(nDetectCnt[3] > 5){ nMZCntPre++; nDetectCnt[3] = 0; }
+			if(nDetectCnt[3] > 5){ bMZExist[3] = TRUE;  nDetectCnt[3] = 0; }
 		}
 		nDetectCnt[5]++;
 		if(nDetectCnt[5] > 8)
 		{
 			for(int i = 0; i < 6; i++) nDetectCnt[i] = 0;
-			m_nUnloadConveyorCase++;m_nUnloadConveyorLoop.Set_LoopTime(gData.nLTime[eLT::CV]);
+			m_nUnloadConveyorCase++;m_nUnloadConveyorLoop.Set_LoopTime(10000);
 		}		
 		return TRUE;
 	case 2:
-		if(nMZCntPre < 4)
+		if( bMZExist[0] && bMZExist[1] && bMZExist[2] && bMZExist[3] )
 		{
-			dwTick = GetTickCount();			
-			m_nIndexTLoop.Takt_Save(10, m_nUnloadConveyorCase, "");
-			m_nUnloadConveyorCase++; m_nUnloadConveyorLoop.Set_LoopTime(gData.nLTime[eLT::CV]);
-		}	
+			m_nUnloadConveyorCase = 1; m_nUnloadConveyorLoop.Set_LoopTime(10000);
+		}
 		else
 		{
-			nMZCntPre = 0;
-			m_nUnloadConveyorCase = 1; m_nUnloadConveyorLoop.Set_LoopTime(gData.nLTime[eLT::CV]);
+			dwTick = GetTickCount();			
+			m_nIndexTLoop.Takt_Save(10, m_nUnloadConveyorCase, "There is Empty Place for MZ on C/V");
+			m_nUnloadConveyorCase++; m_nUnloadConveyorLoop.Set_LoopTime(10000);
 		}
 		break;
 	case 3:
-		if(m_pDX01->iUldCvMZExist1L)
+		if(!bMZExist[3])
 		{
-			nDetectCnt[0]++;
-			if(nDetectCnt[0] > 5)
+			if(m_pDX01->iUldCvMZExist4)
 			{
-				m_nUnloadConveyorLoop.Takt_Save(10, m_nUnloadConveyorCase, "iUldCvMZExist1L");
-				nMZCntPost++; nDetectCnt[0] = 0;
+				nDetectCnt[3]++;
+				if(nDetectCnt[3] > 5)
+				{
+					m_nUnloadConveyorLoop.Takt_Save(10, m_nUnloadConveyorCase, "iUldCvMZExist4");
+					nDetectCnt[3] = 0;
+					//m_nUnloadConveyorLoop.Takt_Save(10, m_nUnloadConveyorCase, "Detection End");
+					m_nUnloadConveyorCase++;m_nUnloadConveyorLoop.Set_LoopTime(10000);
+				}
 			}
 		}
-		if(m_pDX01->iUldCvMZExist2)
+		else if(!bMZExist[2])
 		{
-			nDetectCnt[1]++;
-			if(nDetectCnt[1] > 5){ 
-				m_nUnloadConveyorLoop.Takt_Save(10, m_nUnloadConveyorCase, "iUldCvMZExist2");
-				nMZCntPost++; nDetectCnt[1] = 0;
+			if(m_pDX01->iUldCvMZExist3)
+			{
+				nDetectCnt[2]++;
+				if(nDetectCnt[2] > 5){ 
+					m_nUnloadConveyorLoop.Takt_Save(10, m_nUnloadConveyorCase, "iUldCvMZExist3");
+					nDetectCnt[2] = 0;
+					m_nUnloadConveyorCase++;m_nUnloadConveyorLoop.Set_LoopTime(10000);
+				}
 			}
 		}
-		if(m_pDX01->iUldCvMZExist3)
+		else if(!bMZExist[1])
 		{
-			nDetectCnt[2]++;
-			if(nDetectCnt[2] > 5){ 
-				m_nUnloadConveyorLoop.Takt_Save(10, m_nUnloadConveyorCase, "iUldCvMZExist3");
-				nMZCntPost++; nDetectCnt[2] = 0; }
+			if(m_pDX01->iUldCvMZExist2)
+			{
+				nDetectCnt[1]++;
+				if(nDetectCnt[1] > 5)
+				{ 
+					m_nUnloadConveyorLoop.Takt_Save(10, m_nUnloadConveyorCase, "iUldCvMZExist2");
+					nDetectCnt[1] = 0;
+					m_nUnloadConveyorCase++;m_nUnloadConveyorLoop.Set_LoopTime(10000);
+				}
+			}
 		}
-		if(m_pDX01->iUldCvMZExist4)
+		else if(!bMZExist[0])
 		{
-			nDetectCnt[3]++;
-			if(nDetectCnt[3] > 5){
-				m_nUnloadConveyorLoop.Takt_Save(10, m_nUnloadConveyorCase, "iUldCvMZExist4");
-				nMZCntPost++; nDetectCnt[3] = 0; }
-		}
+			if(m_pDX01->iUldCvMZExist1L)
+			{
+				nDetectCnt[0]++;
+				if(nDetectCnt[0] > 5)
+				{ 
+					m_nUnloadConveyorLoop.Takt_Save(10, m_nUnloadConveyorCase, "iUldCvMZExist1Left");
+					nDetectCnt[0] = 0;
+					m_nUnloadConveyorCase++;m_nUnloadConveyorLoop.Set_LoopTime(10000);
+				}
+			}
+		}		
 		nDetectCnt[5]++;
 		if(nDetectCnt[5] > 8)
 		{
-			for(int i = 0; i < 6; i++) nDetectCnt[i] = 0;
-			m_nUnloadConveyorLoop.Takt_Save(10, m_nUnloadConveyorCase, "Detection End");
-			m_nUnloadConveyorCase++;m_nUnloadConveyorLoop.Set_LoopTime(gData.nLTime[eLT::CV]);
+			for(int i = 0; i < 6; i++) nDetectCnt[i] = 0;		
 		}				
 		break;
 	case 4:
@@ -4795,20 +4813,17 @@ BOOL CSequenceMain::UnloadConveyorRun()
 			}
 		}
 
-		if(nMZCntPost == nMZCntPre + 1)
+		if(1)
 		{
 			g_objCommon.Set_UnloadCVStop();
 			m_nUnloadConveyorLoop.Takt_Save(10, m_nUnloadConveyorCase, "Set_UnloadCVStop");
-			m_nUnloadConveyorCase++; m_nUnloadConveyorLoop.Set_LoopTime(gData.nLTime[eLT::CV]);			
+			m_nUnloadConveyorCase++; m_nUnloadConveyorLoop.Set_LoopTime(10000);			
 		}
-		else if(GetTickCount() - dwTick > 25000 )
-		{
-		
-			nMZCntPost = 0;		
+		else if(GetTickCount() - dwTick > 15000 )
+		{				
 			g_objCommon.Set_UnloadCVStop();
 			m_nUnloadConveyorLoop.Takt_Save(10, m_nUnloadConveyorCase, "Set_UnloadCVStop");
-			m_nUnloadConveyorCase = 0; m_nUnloadConveyorLoop.Set_LoopTime(gData.nLTime[eLT::CV]);					
-		
+			m_nUnloadConveyorCase = 0; m_nUnloadConveyorLoop.Set_LoopTime(10000);		
 		}
 		break;
 	case 5:
@@ -4816,7 +4831,7 @@ BOOL CSequenceMain::UnloadConveyorRun()
 		g_objCommon.Move_Position(AX_MZ_ELEVATOR_Z, eElv_Z::FromLdCV);
 		m_nMZElevCase = ElvBranch::Start; // Slide over Check 
 		m_nUnloadConveyorLoop.Takt_Save(10, m_nUnloadConveyorCase, "Set_LdStopper1Down");
-		m_nUnloadConveyorCase++; m_nUnloadConveyorLoop.Set_LoopTime(gData.nLTime[eLT::CV]);	
+		m_nUnloadConveyorCase++; m_nUnloadConveyorLoop.Set_LoopTime(10000);	
 	case 6:
 		if(gData.bAgingMode || gData.bSimulMode)
 		{
@@ -4825,12 +4840,10 @@ BOOL CSequenceMain::UnloadConveyorRun()
 				m_pDX01->iUldCvMZExist4 = FALSE; 
 			}	
 		}
-		nMZCntPre = 0; nMZCntPost = 0;
 		dwTick = GetTickCount();
 		m_nUnloadConveyorLoop.Takt_Save(10, m_nUnloadConveyorCase, "Unload C/V Init");
-		m_nUnloadConveyorCase = 0; m_nUnloadConveyorLoop.Set_LoopTime(gData.nLTime[eLT::CV]);
+		m_nUnloadConveyorCase = 0; m_nUnloadConveyorLoop.Set_LoopTime(10000);
 		break;	
-
 	}
 
 	// 10. (Error : 5800)

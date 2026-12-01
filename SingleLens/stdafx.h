@@ -91,7 +91,7 @@
 	#pragma comment(lib, "CSUdpClientR.lib")
 #endif
 
-#define MAIN_VERSION	_T("V 1.3.1.6_S")
+#define MAIN_VERSION	_T("V 1.3.1.7_S")
 
 //---------------------------------
 //#define AJIN_BOARD_USE
