@@ -4730,7 +4730,7 @@ BOOL CSequenceMain::UnloadConveyorRun()
 		if(nDetectCnt[5] > 8)
 		{
 			for(int i = 0; i < 6; i++) nDetectCnt[i] = 0;
-			m_nUnloadConveyorCase++;m_nUnloadConveyorLoop.Set_LoopTime(10000);
+			m_nUnloadConveyorCase++; m_nUnloadConveyorLoop.Set_LoopTime(10000);
 		}		
 		return TRUE;
 	case 2:
