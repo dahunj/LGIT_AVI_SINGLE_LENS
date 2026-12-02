@@ -1036,7 +1036,8 @@ void CSetupEquipDlg::OnStnClickedStcCleanerData0(UINT nID)
 
 void CSetupEquipDlg::OnBnClickedChkUseBarcodeMgz()
 {
-	m_chkUseMES.SetCheck(FALSE);
+	if(m_chkUseBarcodeMGZ.GetCheck()) m_chkUseBarcodeCtZig.SetCheck(TRUE);
+	else  m_chkUseBarcodeCtZig.SetCheck(FALSE);
 
 	m_strLog.Format("[Equip Mode] Use MGZ Barcode Checked");
 	g_objLogFile.Save_HandlerLog(m_strLog);
@@ -1047,7 +1048,8 @@ void CSetupEquipDlg::OnBnClickedChkUseBarcodeMgz()
 
 void CSetupEquipDlg::OnBnClickedChkUseBarcodeCtzig()
 {
-	m_chkUseMES.SetCheck(FALSE);
+	if(m_chkUseBarcodeCtZig.GetCheck()) m_chkUseBarcodeMGZ.SetCheck(TRUE);
+	else  m_chkUseBarcodeMGZ.SetCheck(FALSE);
 
 	m_strLog.Format("[Equip Mode] Use Tray Barcode Checked");
 	g_objLogFile.Save_HandlerLog(m_strLog);
@@ -1060,8 +1062,11 @@ void CSetupEquipDlg::OnBnClickedChkUseMes()
 	m_strLog.Format("[Equip Mode] Use MES Checked");
 	g_objLogFile.Save_HandlerLog(m_strLog);
 
-	m_chkUseBarcodeCtZig.SetCheck(FALSE);
-	m_chkUseBarcodeMGZ.SetCheck(FALSE);
+	if(m_chkUseMES.GetCheck())
+	{
+		m_chkUseBarcodeCtZig.SetCheck(TRUE);
+		m_chkUseBarcodeMGZ.SetCheck(TRUE);
+	}	
 }
 
 void CSetupEquipDlg::OnStnClickedStcNoWorkTime()

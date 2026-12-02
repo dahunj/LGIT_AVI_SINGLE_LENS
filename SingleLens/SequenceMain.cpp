@@ -1033,7 +1033,7 @@ BOOL CSequenceMain::MZElevRun()
 		break;
 	case 73:		
 		//if(gMes.bMGZIDReported || m_pEquipData->bUseBarcodeMGZ)
-		if(gMes.bLotStart) 
+		if(gMes.bLotStart && m_pEquipData->bUseMES) 
 		{
 			m_nMZElevLoop.Takt_Save(2, m_nMZElevCase, "bMGZIDReported");
 			g_objCommon.Set_LoadCVStop(); theApp.uSleep(5);
@@ -1041,6 +1041,14 @@ BOOL CSequenceMain::MZElevRun()
 			g_objCommon.Set_ElevCVRunCW();
 
 			gMes.bMGZIDReported = FALSE;
+			m_nMZElevCase = 75; m_nMZElevLoop.Set_LoopTime(10000);
+		}
+		else if(!m_pEquipData->bUseMES)
+		{
+			m_nMZElevLoop.Takt_Save(2, m_nMZElevCase, "Run C/V s");
+			g_objCommon.Set_LoadCVStop(); theApp.uSleep(5);
+			g_objCommon.Set_LoadCVRunCCW(); theApp.uSleep(5);
+			g_objCommon.Set_ElevCVRunCW();
 			m_nMZElevCase = 75; m_nMZElevLoop.Set_LoopTime(10000);
 		}
 		break;
@@ -1118,7 +1126,7 @@ BOOL CSequenceMain::MZElevRun()
 			if(m_pEquipData->bUseMES)
 			{
 				m_nMZElevLoop.Takt_Save(2, m_nMZElevCase, "Job Lot Start - MES");
-				nMZNo++; if(nMZNo > 3) nMZNo =1;
+				nMZNo++; if(nMZNo > 3) nMZNo = 1;
 				g_dlgWork.Init_TempLensMap(eMZ::Load);
 
 				for(int i = 0; i < 10; i++)
@@ -1129,6 +1137,22 @@ BOOL CSequenceMain::MZElevRun()
 					gData.sZigIDElevLoad[i] = gData.sZigID[eMZ::Load][i];
 					gData.sRecipeElevLoad[i] = m_pEquipData->sModelName;//gMes.sHostRecipe[eMZ::Load];
 				}	
+			}
+			else if( m_pEquipData->bUseBarcodeMGZ || m_pEquipData->bUseBarcodeCtZig)
+			{
+				m_nMZElevLoop.Takt_Save(2, m_nMZElevCase, "Job Lot Start - MES");
+				nMZNo++; if(nMZNo > 3) nMZNo = 1;
+				g_dlgWork.Init_TempLensMap(eMZ::Load);
+
+				for(int i = 0; i < 10; i++)
+				{
+					gData.sLotIDElevLoad[i] = gData.sMZID[eMZBuffer::Load];
+					gData.sMZIDElevLoad[i] = gData.sMZID[eMZBuffer::Load];
+					gData.nMZNoMZLoad[i] = nMZNo;
+					gData.sZigIDElevLoad[i] = gData.sZigID[eMZ::Load][i];
+					gData.sRecipeElevLoad[i] = m_pEquipData->sModelName;//gMes.sHostRecipe[eMZ::Load];
+				}	
+
 			}
 			else
 			{
@@ -1155,7 +1179,7 @@ BOOL CSequenceMain::MZElevRun()
 				}
 			}
 			
-			if(m_pEquipData->bUseMES) 
+			if(m_pEquipData->bUseMES || m_pEquipData->bUseBarcodeMGZ || m_pEquipData->bUseBarcodeCtZig) 
 			{
 				gData.nCtZigTotalCnt[eMZ::Load] = 0;
 				gData.nLensTotalCnt[eMZ::Load] = 0;
@@ -1201,7 +1225,7 @@ BOOL CSequenceMain::MZElevRun()
 			}
 		}
 		
-		if(m_pEquipData->bUseMES || m_pEquipData->bUseBarcodeMGZ)
+		if(m_pEquipData->bUseMES || m_pEquipData->bUseBarcodeMGZ || m_pEquipData->bUseBarcodeCtZig)
 		{
 			if(m_pDX00->iElvMZExist1)
 			{
@@ -1357,7 +1381,7 @@ BOOL CSequenceMain::MZElevRun()
 	case 15:
 		if(g_objCommon.Get_ElevLift1In() && g_objCommon.Get_ElevLift1Up())
 		{			
-			if(m_pEquipData->bUseMES)
+			if(m_pEquipData->bUseMES )
 			{
 				m_nMZElevLoop.Takt_Save(2, m_nMZElevCase, "Init_TempLensMap & Set_LotStartedReport");
 				nMZNo++;if(nMZNo > 3) nMZNo =1;
@@ -1370,6 +1394,20 @@ BOOL CSequenceMain::MZElevRun()
 					gData.sZigIDElevReady[i] = gData.sZigID[eMZ::Ready][i];
 					gData.sRecipeElevReady[i] = m_pEquipData->sModelName;//gMes.sHostRecipe[eMZ::Ready];									
 				}			
+			}
+			else if(m_pEquipData->bUseBarcodeMGZ || m_pEquipData->bUseBarcodeCtZig)
+			{
+				m_nMZElevLoop.Takt_Save(2, m_nMZElevCase, "Init_TempLensMap & Set_LotStartedReport");
+				nMZNo++;if(nMZNo > 3) nMZNo =1;
+				g_dlgWork.Init_TempLensMap(eMZ::Ready);
+				for(int i = 0; i < 10; i++)
+				{
+					gData.sLotIDElevRdy[i] = gData.sMZID[eMZBuffer::Ready];
+					gData.sMZIDElevReady[i] = gData.sMZID[eMZBuffer::Ready];
+					gData.nMZNoMZRdy[i] = nMZNo;
+					gData.sZigIDElevReady[i] = gData.sZigID[eMZ::Ready][i];
+					gData.sRecipeElevReady[i] = m_pEquipData->sModelName;//gMes.sHostRecipe[eMZ::Ready];									
+				}	
 			}
 			else
 			{
@@ -1396,7 +1434,7 @@ BOOL CSequenceMain::MZElevRun()
 				}
 			}		
 
-			if(m_pEquipData->bUseMES) 
+			if(m_pEquipData->bUseMES || m_pEquipData->bUseBarcodeMGZ || m_pEquipData->bUseBarcodeCtZig) 
 			{					
 				gData.nCtZigTotalCnt[eMZ::Ready] = 0;
 				gData.nLensTotalCnt[eMZ::Ready] = 0;
@@ -1844,7 +1882,7 @@ BOOL CSequenceMain::FeederRun()
 			{
 				nMZDetectCnt[0] = 0; nMZDetectCnt[1] = 0;
 
-				if(m_pEquipData->bUseMES)
+				if(m_pEquipData->bUseMES || m_pEquipData->bUseBarcodeMGZ || m_pEquipData->bUseBarcodeCtZig)
 				{
 					m_strLog.Format("Feeder Y Move (Grip Zig)"); 
 					m_nFeederLoop.Takt_Save(3, m_nFeederCase, m_strLog);
@@ -2105,7 +2143,7 @@ BOOL CSequenceMain::FeederRun()
 		}
 		break;
 	case 74:
-		if(m_pEquipData->bUseMES)
+		if(m_pEquipData->bUseMES || m_pEquipData->bUseBarcodeMGZ || m_pEquipData->bUseBarcodeCtZig)
 		{
 			gMes.bTrayIDConfirm = FALSE; //Load : 1
 			m_nFeederLoop.Takt_Save(3, m_nFeederCase, "Set_TrayIDReport");
@@ -2440,7 +2478,7 @@ BOOL CSequenceMain::FeederRun()
 			{
 				nMZDetectCnt[0] = 0; nMZDetectCnt[1] = 0;
 
-				if(m_pEquipData->bUseMES)
+				if(m_pEquipData->bUseMES || m_pEquipData->bUseBarcodeMGZ || m_pEquipData->bUseBarcodeCtZig)
 				{
 					gLot.nTrayCount[gData.nMZNoMZRdy[gData.nTNoPick[eMZ::Ready] -1]-1]++;
 					m_nFeederCase = 60; m_nFeederLoop.Set_LoopTime(5000);
