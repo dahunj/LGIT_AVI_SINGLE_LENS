@@ -287,7 +287,7 @@ void CInspector::Get_InspectComplete(int nVPc, CString sGbn, CString sMZID, CStr
 
 
 	gData.cJudgeCode[nMNo][nTNo][nLAVINo-1][nV] = *(LPSTR)(LPCTSTR)sJudge;
-	
+	gData.sNGCode[nMNo][nTNo][nLAVINo-1][nV] = sNgCode;
 	
 	if(sJudge == "N")
 	{
@@ -301,10 +301,10 @@ void CInspector::Get_InspectComplete(int nVPc, CString sGbn, CString sMZID, CStr
 	
 	if (sJudge != "G")  // NG
 	{ 		
-		if(sNgCode == "EM")
+		if(sNgCode == "EM") // Priority Top  = Empty 
 		{
 			gData.nInspectInfo[nMNo][nTNo][nLAVINo-1] = eLensInfo::Empty;
-			gData.sJudgeCode[nMNo][nTNo][nLAVINo-1][eVision::MARKING] = sJudge;
+			gData.sJudgeCode[nMNo][nTNo][nLAVINo-1][eVision::MARKING] = sJudge; // Marking = Final Result 
 			gData.sNGCode[nMNo][nTNo][nLAVINo-1][eVision::MARKING] = sNgCode;
 		}
 		else if (nPreInfo < 2 || nPreInfo > 8)

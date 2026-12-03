@@ -716,7 +716,7 @@ BOOL CSequenceMain::LoadConveyorRun()
 
 	if(m_nLoadConveyorCase == eLoadCVBr::Check && 
 		(m_pDX00->iLdCVMZExist1R || m_pDX00->iLdCVMZExist2 || m_pDX00->iLdCVMZExist3 || m_pDX00->iLdCVMZExist4 || m_pDX00->iLdCVMZExist5)
-		&& (g_dlgWork.SearchMZCVInfo() > 0 || (m_pEquipData->bUseMES  ) ))
+		&& (g_dlgWork.SearchMZCVInfo() > 0 || (m_pEquipData->bUseMES || m_pEquipData->bUseBarcodeMGZ ) ))
 	{
 		m_nLoadConveyorCase = 1; m_nLoadConveyorLoop.Set_LoopTime(5000);
 	}
@@ -1179,13 +1179,20 @@ BOOL CSequenceMain::MZElevRun()
 				}
 			}
 			
-			if(m_pEquipData->bUseMES || m_pEquipData->bUseBarcodeMGZ || m_pEquipData->bUseBarcodeCtZig) 
+			if(m_pEquipData->bUseMES) 
 			{
 				gData.nCtZigTotalCnt[eMZ::Load] = 0;
 				gData.nLensTotalCnt[eMZ::Load] = 0;
 								
 				g_objMesAgent.Set_LotStartedReport(gMes.sHostLotID[eMZ::Load], gMes.sHostMGZID[eMZ::Load], gMes.sHostRecipe[eMZ::Load]);
 				g_objInspector.Set_LotStart(gData.sMZIDElevLoad[gData.nTNoPick[eMZ::Load]-1], nMZNo, gData.nCtZigTotalCnt[eMZ::Load] , gData.nLensTotalCnt[eMZ::Load], gMes.sHostRecipe[eMZ::Load]);
+				g_objDispatcher.Set_LotStart(nMZNo, gData.sMZIDElevLoad[gData.nTNoPick[eMZ::Load]-1], gData.nCtZigTotalCnt[eMZ::Load] , gData.nLensTotalCnt[eMZ::Load]); // 이떄 Total Cnt 들 집계가 안될텐데
+			}
+			else if(!m_pEquipData->bUseMES && m_pEquipData->bUseBarcodeMGZ)
+			{
+				gData.nCtZigTotalCnt[eMZ::Load] = 0;
+				gData.nLensTotalCnt[eMZ::Load] = 0;
+				g_objInspector.Set_LotStart(gData.sMZIDElevLoad[gData.nTNoPick[eMZ::Load]-1], nMZNo, gData.nCtZigTotalCnt[eMZ::Load] , gData.nLensTotalCnt[eMZ::Load], m_pEquipData->sModelName);
 				g_objDispatcher.Set_LotStart(nMZNo, gData.sMZIDElevLoad[gData.nTNoPick[eMZ::Load]-1], gData.nCtZigTotalCnt[eMZ::Load] , gData.nLensTotalCnt[eMZ::Load]); // 이떄 Total Cnt 들 집계가 안될텐데
 			}
 			else
@@ -1308,13 +1315,20 @@ BOOL CSequenceMain::MZElevRun()
 		}			 
 		break;	
 	case 83:
-		if(gMes.bLotStart) //if(m_pEquipData->bUseBarcodeMGZ)//if(gMes.bMGZIDReported || m_pEquipData->bUseBarcodeMGZ)
+		if(gMes.bLotStart && m_pEquipData->bUseMES) //if(m_pEquipData->bUseBarcodeMGZ)//if(gMes.bMGZIDReported || m_pEquipData->bUseBarcodeMGZ)
 		{
 			m_nMZElevLoop.Takt_Save(2, m_nMZElevCase, "bMGZIDReported");
 			g_objCommon.Set_ElevCVStop(); theApp.uSleep(5);
 			g_objCommon.Set_LoadCVRunCCW(); theApp.uSleep(5);
 			
 			gMes.bMGZIDReported = FALSE; 
+			m_nMZElevCase = 85; m_nMZElevLoop.Set_LoopTime(10000);
+		}
+		else if(!m_pEquipData->bUseMES)
+		{
+			m_nMZElevLoop.Takt_Save(2, m_nMZElevCase, "bMGZIDReported");
+			g_objCommon.Set_ElevCVStop(); theApp.uSleep(5);
+			g_objCommon.Set_LoadCVRunCCW(); theApp.uSleep(5);		
 			m_nMZElevCase = 85; m_nMZElevLoop.Set_LoopTime(10000);
 		}
 		break;
@@ -1434,12 +1448,19 @@ BOOL CSequenceMain::MZElevRun()
 				}
 			}		
 
-			if(m_pEquipData->bUseMES || m_pEquipData->bUseBarcodeMGZ || m_pEquipData->bUseBarcodeCtZig) 
+			if(m_pEquipData->bUseMES ) 
 			{					
 				gData.nCtZigTotalCnt[eMZ::Ready] = 0;
 				gData.nLensTotalCnt[eMZ::Ready] = 0;
 				g_objMesAgent.Set_LotStartedReport(gMes.sHostLotID[eMZ::Ready], gMes.sHostMGZID[eMZ::Ready], gMes.sHostRecipe[eMZ::Ready]);
 				g_objInspector.Set_LotStart(gData.sMZIDElevReady[gData.nTNoPick[eMZ::Ready] - 1], nMZNo, gData.nCtZigTotalCnt[eMZ::Ready] , gData.nLensTotalCnt[eMZ::Ready],gMes.sHostRecipe[eMZ::Ready]);
+				g_objDispatcher.Set_LotStart(nMZNo,gData.sMZIDElevLoad[gData.nTNoPick[eMZ::Ready]-1], gData.nCtZigTotalCnt[eMZ::Ready] , gData.nLensTotalCnt[eMZ::Ready]); // 이떄 Total Cnt 들 집계가 안될텐데
+			}
+			else if(!m_pEquipData->bUseMES && m_pEquipData->bUseBarcodeMGZ)
+			{
+				gData.nCtZigTotalCnt[eMZ::Ready] = 0;
+				gData.nLensTotalCnt[eMZ::Ready] = 0;			
+				g_objInspector.Set_LotStart(gData.sMZIDElevReady[gData.nTNoPick[eMZ::Ready] - 1], nMZNo, gData.nCtZigTotalCnt[eMZ::Ready] , gData.nLensTotalCnt[eMZ::Ready], m_pEquipData->sModelName);
 				g_objDispatcher.Set_LotStart(nMZNo,gData.sMZIDElevLoad[gData.nTNoPick[eMZ::Ready]-1], gData.nCtZigTotalCnt[eMZ::Ready] , gData.nLensTotalCnt[eMZ::Ready]); // 이떄 Total Cnt 들 집계가 안될텐데
 			}
 			else
@@ -1448,10 +1469,7 @@ BOOL CSequenceMain::MZElevRun()
 				g_objInspector.Set_LotStart(gData.sMZIDElevReady[gData.nTNoPick[eMZ::Ready] - 1], nMZNo, gData.nCtZigTotalCnt[eMZ::Ready] , gData.nLensTotalCnt[eMZ::Ready], m_pEquipData->sModelName);
 				g_objDispatcher.Set_LotStart(nMZNo,gData.sMZIDElevLoad[gData.nTNoPick[eMZ::Ready]-1], gData.nCtZigTotalCnt[eMZ::Ready] , gData.nLensTotalCnt[eMZ::Ready]); // 이떄 Total Cnt 들 집계가 안될텐데
 			}			
-
 			m_nMZElevCase++; m_nMZElevLoop.Set_LoopTime(5000);
-			
-
 		}
 		break;
 	case 16:
@@ -2172,6 +2190,12 @@ BOOL CSequenceMain::FeederRun()
 			m_nFeederLoop.Takt_Save(3, m_nFeederCase, "Feeder X Move to Tray-Grip Pos");
 
 			gMes.bTrayIDConfirm = FALSE; //Load : 1		
+
+			g_dlgWork.init_LensMap();	 // MES 사용안할때 
+			gData.nLensUseCnt[gData.nMZNoFeeder-1][gData.nSlotNoFeeder-1] = 141;			
+			gData.nLensTotalCnt[gData.nMZNoFeeder-1] += gData.nLensUseCnt[gData.nMZNoFeeder-1][gData.nSlotNoFeeder-1];
+			gLot.nLensCount[gData.nMZNoFeeder-1] = gData.nLensTotalCnt[gData.nMZNoFeeder-1];
+
 			g_objCommon.Move_Position(AX_ZIG_FEEDER_X, eFeeder_X::TrayGrip);
 			m_nFeederCase = 16; m_nFeederLoop.Set_LoopTime(5000);
 		}
@@ -2748,7 +2772,13 @@ BOOL CSequenceMain::FeederRun()
 			m_nFeederLoop.Takt_Save(3, m_nFeederCase, "Feeder X Move to TrayGrip");
 
 			gMes.bTrayIDConfirm = FALSE; //Load : 1
-			g_objCommon.Move_Position(AX_ZIG_FEEDER_X, eFeeder_X::TrayGrip);			
+			g_dlgWork.init_LensMap(); //MES 사용 안할때 
+			gData.nLensUseCnt[gData.nMZNoFeeder-1][gData.nSlotNoFeeder-1] = 141;//gMes.nPocketCnt;
+			gData.nLensTotalCnt[gData.nMZNoFeeder-1] += gData.nLensUseCnt[gData.nMZNoFeeder-1][gData.nSlotNoFeeder-1];
+			gLot.nLensCount[gData.nMZNoFeeder-1] = gData.nLensTotalCnt[gData.nMZNoFeeder-1];
+
+			g_objCommon.Move_Position(AX_ZIG_FEEDER_X, eFeeder_X::TrayGrip);	
+
 			m_nFeederCase = 66; m_nFeederLoop.Set_LoopTime(5000);
 		}
 		break;
@@ -5787,11 +5817,12 @@ void CSequenceMain::Write_LotJudge(int nMZNo, int nTrayNo, int nLensNo, int nInf
 	//CString strCode;	
 	//strCode.Format("%c,%c,%s", chCode[0], chCode[1], gData.sNGCode[nMx][nTx][nLx][eVision::MARKING]);	// 마지막 CODE열 추가, 불량 종류 숫자 표시
 	//
-	m_strLog.Format("%s,%s,%s,%s,%s,%s,%s,%s,%d,%d,%d,%d,%d,%c,%c,%c,%s,%01d,%s",
+	m_strLog.Format("%s,%s,%s,%s,%s,%s,%s,%s,%d,%d,%d,%d,%d,%c,%s,%c,%s,%c,%s,%s,%01d,%s",
 					m_pEquipData->sEquipName, MAIN_VERSION, gData.sRecipeMainIndex[eMainIndex::Mark],"",
 					gData.sLotIDMainIndex[eMainIndex::Mark],"", gData.sMZIDMainIdex[eMainIndex::Mark], gData.sZigIDMainIndex[eMainIndex::Mark],
 					gData.nTablePocketMainIndex[eMainIndex::Mark], nTrayNo, g_objCommon.ConvertToMESNo(nLensNo), nLensNo,
-					nMarking, chCode[0], chCode[1], chCode[3], strResult, nFlag, gData.sNGCode[nMx][nTx][nLx][eVision::MARKING]);
+					nMarking, chCode[0], gData.sNGCode[nMx][nTx][nLx][eVision::TC], chCode[1], gData.sNGCode[nMx][nTx][nLx][eVision::BC], chCode[3], gData.sNGCode[nMx][nTx][nLx][eVision::T2], 
+					strResult, nFlag, gData.sNGCode[nMx][nTx][nLx][eVision::MARKING]);
 	g_objLogFile.Save_LotTime(nMZNo, m_strLog);
 }
 

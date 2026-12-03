@@ -1934,7 +1934,7 @@ void CWorkDlg::init_LensMap()
 
 	
 	//1. 전수 검사 
-	/*	
+		
 	for (int i = 0; i < 144; i++)
 	{
 		nLNo = i+1;
@@ -1959,10 +1959,10 @@ void CWorkDlg::init_LensMap()
 				
 		gData.nStateFeeder[nXPos][nYPos] = eLensState::Init;
 	}
-	*/
+	
 
 	//2. MES 갯수, 번호 기준 검사 
-	for (int i = 0; i < 144; i++)
+	/*for (int i = 0; i < 144; i++)
 	{
 		nLNo = i+1;
 		nMESNo = g_objCommon.ConvertToMESNo(nLNo);
@@ -1990,7 +1990,7 @@ void CWorkDlg::init_LensMap()
 		{
 			gData.nStateFeeder[nXPos][nYPos] = eLensState::Init;
 		}			
-	}
+	}*/
 }
 
 
