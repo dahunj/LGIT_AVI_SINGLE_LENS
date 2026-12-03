@@ -301,7 +301,7 @@ void CInspector::Get_InspectComplete(int nVPc, CString sGbn, CString sMZID, CStr
 	
 	if (sJudge != "G")  // NG
 	{ 		
-		if(sNgCode == "EM") // Priority Top  = Empty 
+		if(sNgCode == "EM") // Priority Top = Empty 
 		{
 			gData.nInspectInfo[nMNo][nTNo][nLAVINo-1] = eLensInfo::Empty;
 			gData.sJudgeCode[nMNo][nTNo][nLAVINo-1][eVision::MARKING] = sJudge; // Marking = Final Result 
