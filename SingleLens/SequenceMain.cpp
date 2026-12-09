@@ -4390,7 +4390,7 @@ BOOL CSequenceMain::MarkUnitRun()
 
 	case 1:		
 		if(!gData.bIndexDone[eMainIndex::Btm]) return TRUE; // 바텀 검사가 다 끝나고 안전위치로 이동 후 마킹 시작. 
-		
+		if(m_pEquipData->bUseNgRateAlarm) return TRUE;
 		if (!m_pEquipData->bUseMark)
 		{
 				g_objCommon.Move_Position(AX_MARK_UNIT_Z, eMark_Z::Ready);

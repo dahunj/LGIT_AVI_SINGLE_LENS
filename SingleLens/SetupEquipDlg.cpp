@@ -129,6 +129,11 @@ void CSetupEquipDlg::DoDataExchange(CDataExchange* pDX)
 	for (int i = 0; i < 2; i++) DDX_Control(pDX, IDC_RDO_USER_0 + i, m_rdoUser[i]);
 	DDX_Control(pDX, IDC_BTN_SAVE_USER, m_btnSaveUser);
 
+	DDX_Control(pDX, IDC_CHK_NG_RATE_ALARM, m_chkNgRate);
+	DDX_Control(pDX, IDC_LBL_NG_RATE, m_lblNgRate[0]);
+	DDX_Control(pDX, IDC_LBL_MIN_LENS_CNT, m_lblNgRate[1]);
+	DDX_Control(pDX, IDC_STC_NG_RATE, m_stcNgRate[0]);
+	DDX_Control(pDX, IDC_STC_MIN_LENS_CNT, m_stcNgRate[1]);
 }
 
 BEGIN_MESSAGE_MAP(CSetupEquipDlg, CDialogEx)
@@ -164,6 +169,8 @@ BEGIN_MESSAGE_MAP(CSetupEquipDlg, CDialogEx)
 	ON_BN_CLICKED(IDC_BTN_MDJ_DELETE, &CSetupEquipDlg::OnBnClickedBtnMdjDelete)
 	ON_BN_CLICKED(IDC_BTN_MDJ_REFRESH, &CSetupEquipDlg::OnBnClickedBtnMdjRefresh)
 	ON_BN_CLICKED(IDC_BTN_SAVE_USER, &CSetupEquipDlg::OnBnClickedBtnSaveUser)
+	ON_STN_CLICKED(IDC_STC_NG_RATE, &CSetupEquipDlg::OnStnClickedStcNgRate)
+	ON_STN_CLICKED(IDC_STC_MIN_LENS_CNT, &CSetupEquipDlg::OnStnClickedStcMinLensCnt)
 END_MESSAGE_MAP()
 
 // CSetupEquipDlg ¸Þ½ÃÁö Ã³¸®±âÀÔ´Ï´Ù.
@@ -214,6 +221,8 @@ void CSetupEquipDlg::Initial_Controls()
 	
 	for (int i = 0; i < 8; i++) m_lblDelayAdd[i].Init_Ctrl("¹ÙÅÁ", 11, FALSE, RGB(0xFF, 0xFF, 0xFF), RGB(0x40, 0x60, 0x40));
 	for (int i = 0; i < 8; i++) m_stcDelayAdd[i].Init_Ctrl("¹ÙÅÁ", 11, TRUE, COLOR_DEFAULT, RGB(0xFF, 0xFF, 0xE0));
+
+	
 		
 	m_grpTower.Init_Ctrl("¹ÙÅÁ", 12, TRUE, COLOR_DEFAULT, COLOR_DEFAULT);
 	for (int i = 0; i < 10; i++) m_lblTower[i].Init_Ctrl("¹ÙÅÁ", 11, FALSE, RGB(0xFF, 0xFF, 0xFF), RGB(0x40, 0x40, 0x40));
@@ -270,6 +279,10 @@ void CSetupEquipDlg::Initial_Controls()
 	m_edtUserName.Init_Ctrl("¹ÙÅÁ", 11, TRUE, RGB(0x00, 0x00, 0xFF), COLOR_DEFAULT);
 	for (int i = 0; i < 2; i++) m_rdoUser[i].Init_Ctrl("¹ÙÅÁ", 11, FALSE, RGB(0x00, 0x00, 0x00), RGB(0xC0, 0xC0, 0xC0), CRadioCS::emRed, 0);	// User
 	m_btnSaveUser.Init_Ctrl("¹ÙÅÁ", 11, TRUE, COLOR_DEFAULT, COLOR_DEFAULT, 0, 0);
+
+	m_chkNgRate.Init_Ctrl("¹ÙÅÁ", 11, TRUE, COLOR_DEFAULT, RGB(0xFF, 0xC0, 0x20), CCheckCS::emRed, 0);
+	for (int i = 0; i < 2; i++) m_lblNgRate[i].Init_Ctrl("¹ÙÅÁ", 11, TRUE, RGB(0xFF, 0xFF, 0xFF), RGB(0xDF, 0x00, 0xC0));	
+	for (int i = 0; i < 2; i++) m_stcNgRate[i].Init_Ctrl("¹ÙÅÁ", 11, TRUE, COLOR_DEFAULT, RGB(0xFF, 0xFF, 0xE0));
 }
 
 
@@ -545,6 +558,9 @@ void CSetupEquipDlg::Display_EquipData()
 	strData.Format("%02d", pEquipData->nMarkCount); m_stcMarkCount.SetWindowText(strData);
 	strData.Format("%02d", pEquipData->nMarkTimeout); m_stcMarkTimeout.SetWindowText(strData);
 	
+	strData.Format("%0.2lf", pEquipData->dNgRate); m_stcNgRate[0].SetWindowText(strData);
+	strData.Format("%02d", pEquipData->nMinLensCount); m_stcNgRate[1].SetWindowText(strData);
+	
 	m_chkTopVision.SetCheck(pEquipData->bUseTopVision);
 	m_chkBtmVision.SetCheck(pEquipData->bUseBtmVision);
 	m_chkTop2Vision.SetCheck(pEquipData->bUseTop2Vision);
@@ -560,6 +576,8 @@ void CSetupEquipDlg::Display_EquipData()
 	m_chkUseBarcodeMGZ.SetCheck(pEquipData->bUseBarcodeMGZ);
 	m_chkUseBarcodeCtZig.SetCheck(pEquipData->bUseBarcodeCtZig);
 		
+	m_chkNgRate.SetCheck(pEquipData->bUseNgRateAlarm);
+
 	m_chkAutoRecipeChange.SetCheck(pEquipData->bUseAutoRecipeChange);
 	
 	for (int i = 0; i < 8; i++) 
@@ -572,6 +590,8 @@ void CSetupEquipDlg::Display_EquipData()
 	strData.Format("%d", pEquipData->nResultTestNg); m_edtResultTest.SetWindowText(strData);
 	
 	m_edtPasswordEngr.SetWindowText(pEquipData->sPassword);
+
+	
 }
 
 void CSetupEquipDlg::Save_EquipData()
@@ -658,6 +678,10 @@ void CSetupEquipDlg::Save_EquipData()
 	
 	m_stcCleanerData.GetWindowText(strData); nData = atoi(strData); INI.Set_Integer ("CLEAN", "REPEAT", nData); pEquipData->nCleanRepeat = nData;
 	
+	m_stcNgRate[0].GetWindowText(strData); dData = atof(strData); INI.Set_Double ("NG_ALARM", "RATE", dData, "%0.2lf"); pEquipData->dNgRate = dData;
+	m_stcNgRate[1].GetWindowText(strData); nData = atoi(strData); INI.Set_Integer ("NG_ALARM", "MIN_LENS_COUNT", nData); pEquipData->nMinLensCount = nData;
+
+
 		
 	pEquipData->bUseTopVision = m_chkTopVision.GetCheck();INI.Set_Bool("OPTION", "TOP_VISION", pEquipData->bUseTopVision);	 
 	pEquipData->bUseBtmVision = m_chkBtmVision.GetCheck();INI.Set_Bool("OPTION", "BTM_VISION", pEquipData->bUseBtmVision);
@@ -668,6 +692,8 @@ void CSetupEquipDlg::Save_EquipData()
 
 	pEquipData->bUseMES = m_chkUseMES.GetCheck();INI.Set_Bool("OPTION", "MES_USE", pEquipData->bUseMES);
 	pEquipData->bUseROS = m_chkUseROS.GetCheck();INI.Set_Bool("OPTION", "ROS_USE", pEquipData->bUseROS);
+
+	pEquipData->bUseNgRateAlarm = m_chkNgRate.GetCheck();INI.Set_Bool("OPTION", "NG_RATE_ALARM", pEquipData->bUseNgRateAlarm);
 
 
 	pEquipData->bLotEndSelect = m_chkUseMESLotEndSelect.GetCheck();INI.Set_Bool("OPTION", "LOT_END_SELECT", pEquipData->bLotEndSelect);
@@ -766,10 +792,16 @@ void CSetupEquipDlg::Save_ModelEquipData(CString sPath)
 	m_stcElvData[0].GetWindowText(strData); dData = atof(strData); INI.Set_Double ("ELEVATOR", "PITCH_Z", dData, "%0.2lf"); pEquipData->dElevPitchZ = dData;
 	m_stcCleanerData.GetWindowText(strData); nData = atoi(strData); INI.Set_Integer ("CLEAN", "REPEAT", nData); pEquipData->nCleanRepeat = nData;
 	
+	m_stcNgRate[0].GetWindowText(strData); dData = atof(strData); INI.Set_Double ("NG_ALARM", "RATE", dData, "%0.2lf"); pEquipData->dNgRate = dData;
+	m_stcNgRate[1].GetWindowText(strData); nData = atoi(strData); INI.Set_Integer ("NG_ALARM", "MIN_LENS_COUNT", nData); pEquipData->nMinLensCount = nData;
+
+
 	pEquipData->bUseTopVision = m_chkTopVision.GetCheck();INI.Set_Bool("OPTION", "TOP_VISION", pEquipData->bUseTopVision);	 
 	pEquipData->bUseBtmVision = m_chkBtmVision.GetCheck();INI.Set_Bool("OPTION", "BTM_VISION", pEquipData->bUseBtmVision);
 	pEquipData->bUseMark = m_chkMarkUse.GetCheck(); INI.Set_Bool("OPTION", "MARK_USE", pEquipData->bUseMark);
 	pEquipData->bUseTop2Vision = m_chkTop2Vision.GetCheck();INI.Set_Bool("OPTION", "TOP2_VISION", pEquipData->bUseTop2Vision);
+
+	pEquipData->bUseNgRateAlarm = m_chkNgRate.GetCheck();INI.Set_Bool("OPTION", "NG_RATE_ALARM", pEquipData->bUseNgRateAlarm);
 
 	pEquipData->bUseMES = m_chkUseMES.GetCheck();INI.Set_Bool("OPTION", "MES_USE", pEquipData->bUseMES);
 	pEquipData->bUseROS = m_chkUseROS.GetCheck();INI.Set_Bool("OPTION", "ROS_USE", pEquipData->bUseROS);
@@ -1231,4 +1263,30 @@ void CSetupEquipDlg::Disable_Ctrl(BOOL bDisable)
 
 	for (int i = 0; i < 2; i++) m_rdoUser[i].EnableWindow(!bDisable);
 	m_btnSaveUser.EnableWindow(!bDisable);
+}
+
+
+void CSetupEquipDlg::OnStnClickedStcNgRate()
+{	
+	CString strOld, strNew;
+	m_stcNgRate[0].GetWindowText(strOld);
+	if (g_objCommon.Show_NumPad(strOld, strNew) != IDOK) return;
+
+	m_stcNgRate[0].SetWindowText(strNew);
+
+	m_strLog.Format("[Equip Mode] NG Rate : %s ", strNew);
+	g_objLogFile.Save_HandlerLog(m_strLog);
+}
+
+
+void CSetupEquipDlg::OnStnClickedStcMinLensCnt()
+{
+	CString strOld, strNew;
+	m_stcNgRate[1].GetWindowText(strOld);
+	if (g_objCommon.Show_NumPad(strOld, strNew) != IDOK) return;
+
+	m_stcNgRate[1].SetWindowText(strNew);
+
+	m_strLog.Format("[Equip Mode] Min Lens Count :%s ", strNew);
+	g_objLogFile.Save_HandlerLog(m_strLog);
 }

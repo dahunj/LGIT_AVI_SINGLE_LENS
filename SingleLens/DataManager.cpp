@@ -43,6 +43,8 @@ void CDataManager::Reset_EquipData()
 	m_EquipData.bLotEndSelect = FALSE;
 	m_EquipData.bUseBarcodeMGZ = FALSE;
 	m_EquipData.bUseBarcodeCtZig = FALSE;
+
+	m_EquipData.bUseNgRateAlarm = FALSE;
 	
 	m_EquipData.dIndexPitch = 0.0;
 
@@ -134,12 +136,12 @@ BOOL CDataManager::Read_ModelEquipData(CString strPath)
 	m_EquipData.bUseBarcodeMGZ = INI.Get_Bool("OPTION", "BARCODE_MGZ_USE", FALSE);
 	m_EquipData.bUseBarcodeCtZig = INI.Get_Bool("OPTION", "BARCODE_ZIG_USE", FALSE);
 
+	m_EquipData.bUseNgRateAlarm = INI.Get_Bool("OPTION", "NG_RATE_ALARM", FALSE);
 
 	for (int i = 0; i < 3; i++) { strKey.Format("%d", i); m_EquipData.nVacOffDelay[i] = INI.Get_Integer("VAC_OFF_DELAY", strKey, 30); }
 	for (int i = 0; i < 8; i++) { strKey.Format("%d", i); m_EquipData.nDelayAdd[i] = INI.Get_Integer("DELAY_ADD", strKey, 100); }
 
-	m_EquipData.sAviIp = INI.Get_String("AVI", "AVI_IP", "");
-	
+	m_EquipData.sAviIp = INI.Get_String("AVI", "AVI_IP", "");	
 
 	m_EquipData.nZigArrayX =  INI.Get_Integer("COAT_ZIG", "ARRAY_X", 0); gData.nLensCntX = m_EquipData.nZigArrayX;
 	m_EquipData.nZigArrayY =  INI.Get_Integer("COAT_ZIG", "ARRAY_Y", 0); gData.nLensCntY = m_EquipData.nZigArrayY;	

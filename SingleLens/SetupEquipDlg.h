@@ -106,6 +106,11 @@ public:
 	CRadioCS	m_rdoUser[2];
 	CButtonCS	m_btnSaveUser;
 
+	CCheckCS	m_chkNgRate;
+	CLabelCS	m_lblNgRate[2];
+	CStaticCS	m_stcNgRate[2];
+
+
 protected:
 	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV 지원입니다.
 
@@ -165,6 +170,8 @@ public:
 	afx_msg void OnBnClickedBtnMdjDelete();
 	afx_msg void OnBnClickedBtnMdjRefresh();
 	afx_msg void OnBnClickedBtnSaveUser();
+	afx_msg void OnStnClickedStcNgRate();
+	afx_msg void OnStnClickedStcMinLensCnt();
 };
 
 ///////////////////////////////////////////////////////////////////////////////

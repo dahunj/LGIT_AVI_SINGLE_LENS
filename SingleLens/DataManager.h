@@ -38,13 +38,16 @@ typedef struct tag_EQUIP_DATA {
 	int		nLotBarcodePort;
 
 	BOOL	bUseDoorLock;
-	
 	BOOL	bUseROS;
-
 	BOOL	bUseMES;	
 	BOOL	bLotEndSelect;
+
 	BOOL	bUseBarcodeMGZ;
 	BOOL	bUseBarcodeCtZig;
+
+	BOOL	bUseNgRateAlarm;
+	double	dNgRate;
+	int		nMinLensCount;
 
 	double	dIndexPitch;
 
