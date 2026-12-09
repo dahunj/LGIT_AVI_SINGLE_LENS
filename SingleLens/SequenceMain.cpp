@@ -4390,7 +4390,7 @@ BOOL CSequenceMain::MarkUnitRun()
 
 	case 1:		
 		if(!gData.bIndexDone[eMainIndex::Btm]) return TRUE; // 바텀 검사가 다 끝나고 안전위치로 이동 후 마킹 시작. 
-		if(m_pEquipData->bUseNgRateAlarm) return TRUE;
+		
 		if (!m_pEquipData->bUseMark)
 		{
 				g_objCommon.Move_Position(AX_MARK_UNIT_Z, eMark_Z::Ready);
@@ -4447,14 +4447,29 @@ BOOL CSequenceMain::MarkUnitRun()
 			nQSize = static_cast<int>(m_qLensNoInspectDone.size());
 		}
 		
-		if(nQSize >= gData.nLensUseCnt[nMNo-1][nTNo-1] && m_qLensNoNG.empty()) //if(nQSize >= 141 && m_qLensNoNG.empty()) //done 
+		if(m_pEquipData->bUseNgRateAlarm)
+		{
+			if(nQSize >= gData.nLensUseCnt[nMNo-1][nTNo-1])
+			{
+				int good = gLot.nGoodCountZig[nMNo-1][nTNo-1];
+				int ng = gLot.nNgCountZig[nMNo-1][nTNo-1];
+				int empty = gLot.nEmptyCountZig[nMNo-1][nTNo-1];
+				int total = good + ng + empty;
+								
+				if (total > 0)
+				{
+					const double rate = 100.0 * (ng + empty) / total;				
+					if (total >= m_pEquipData->nMinLensCount && rate >= m_pEquipData->dNgRate) g_objCommon.Show_Error(7001);						
+				}				
+			}
+		}
+		else if(nQSize >= gData.nLensUseCnt[nMNo-1][nTNo-1] && m_qLensNoNG.empty()) //if(nQSize >= 141 && m_qLensNoNG.empty()) //done 
 		{
 			g_objCommon.Move_Position(AX_MARK_UNIT_Z, eMark_Z::Ready);
 			m_nMarkUnitCase = 15; m_nMarkUnitLoop.Set_LoopTime(10000);
 			break;
 		}
-
-		if(!m_qLensNoNG.empty())
+		else if(!m_qLensNoNG.empty())
 		{
 			nLensNo = m_qLensNoNG.front();
 			m_qLensNoNG.pop();
