@@ -3933,6 +3933,16 @@ BOOL CSequenceMain::BtmInspectorRun()
 }
 
 // 8. (Error : 5200)
+static BOOL IsMarkReviewPocket(int lensNo, int visionDir)
+{
+	if (lensNo == 32 || lensNo == 68 || lensNo == 113) return FALSE;
+
+	const int index = lensNo - 1;
+	const int x = visionDir == eVDir::fixY ? index % gData.nLensCntX : index / gData.nLensCntY;
+	const int y = visionDir == eVDir::fixY ? index / gData.nLensCntX : index % gData.nLensCntY;
+	return gData.nStateMainIndex[eMainIndex::Mark][x][y] > eLensState::None;
+}
+
 BOOL CSequenceMain::MarkUnitRun()
 {	
 	BOOL	bInspectAll = FALSE;	
@@ -3968,8 +3978,11 @@ BOOL CSequenceMain::MarkUnitRun()
 		{	
 			if(GetTickCount() - dwInspectDoneTime < 0.1 *1000) break; // 300ms 간격 
 
-			if(!isInspectDone(1) && nLNo > 70 ) continue; //1번만 늦게 되니까 보기가 안좋아서... 절반 지나기 전에 1번 결과부터 무조건 확인 
+			if(!m_pEquipData->bUseNgRateAlarm && !isInspectDone(1) && nLNo > 70 ) continue; // Review may use a partial tray without pocket 1.
 
+			if (m_pEquipData->bUseNgRateAlarm &&
+				(!IsMarkReviewPocket(nLNo, m_pEquipData->nVisionDir) ||
+				 nMNo < 1 || nMNo > 3 || nTNo < 1 || nTNo > 10)) continue;
 			if(isInspectDone(nLNo)) continue;
 
 			if(nLNo == 32 || nLNo== 68 || nLNo == 113)
@@ -4049,6 +4062,10 @@ BOOL CSequenceMain::MarkUnitRun()
 			if(GetTickCount() - dwROSDoneTime < 0.1 *1000) break; // 300ms 간격 
 						
 			if(isROSDone(nLNo)) continue;
+			if (m_pEquipData->bUseNgRateAlarm &&
+				(!IsMarkReviewPocket(nLNo, m_pEquipData->nVisionDir) ||
+				 nMNo < 1 || nMNo > 3 || nTNo < 1 || nTNo > 10 || !isInspectDone(nLNo) ||
+				 gData.nInfoMainIndex[nMNo-1][nTNo-1][nLNo-1] == eLensInfo::Good)) continue;
 			if(nLNo == 32 || nLNo== 68 || nLNo == 113)
 			{
 				continue;
@@ -4120,7 +4137,9 @@ BOOL CSequenceMain::MarkUnitRun()
 				gData.nInspectCnt[eVision::T2] = 0;
 				dwStartTop = 0; dwEndTop = 0;
 
-				gData.bIndexDone[eMainIndex::Top2] = TRUE; 
+				// Top2 and Mark share an Index station. Keep it occupied until review is complete.
+				if (!m_pEquipData->bUseNgRateAlarm)
+					gData.bIndexDone[eMainIndex::Top2] = TRUE;
 				gData.bTop2Done = TRUE;
 				m_nMarkUnitCase = 1; m_nMarkUnitLoop.Set_LoopTime(gData.nLTime[eLT::Motion]);	
 			}
@@ -4388,9 +4407,24 @@ BOOL CSequenceMain::MarkUnitRun()
 		}		
 		break;
 
-	case 1:		
-		if(!gData.bIndexDone[eMainIndex::Btm]) return TRUE; // 바텀 검사가 다 끝나고 안전위치로 이동 후 마킹 시작. 
-		if(m_pEquipData->bUseNgRateAlarm) return TRUE;
+	case 17: // Review acknowledged and automatic operation restarted
+	case 1:
+		if (m_pEquipData->bUseNgRateAlarm && !gData.bTop2Done &&
+			g_objCommon.Check_Position(AX_MARK_UNIT_Z, eMark_Z::Ready))
+			gData.bTop2Done = TRUE;
+		if(!gData.bIndexDone[eMainIndex::Btm]) return TRUE;
+		if (m_nMarkUnitCase == 1 && m_pEquipData->bUseNgRateAlarm &&
+			!Check_IndexEmpty(eMainIndex::Mark))
+		{
+			DWORD timeout = 30000; // Allow time for the existing per-pocket result collection loops.
+			if (m_pEquipData->nInspectTimeOut > 0)
+				timeout += static_cast<DWORD>(m_pEquipData->nInspectTimeOut) * 1000;
+			if (m_pEquipData->bUseROS && m_pEquipData->nRosTimeOut > 0)
+				timeout += static_cast<DWORD>(m_pEquipData->nRosTimeOut) * 1000;
+			m_nMarkUnitCase = 16;
+			m_nMarkUnitLoop.Set_LoopTime(timeout);
+			break;
+		}
 		if (!m_pEquipData->bUseMark)
 		{
 				g_objCommon.Move_Position(AX_MARK_UNIT_Z, eMark_Z::Ready);
@@ -4412,7 +4446,7 @@ BOOL CSequenceMain::MarkUnitRun()
 		} 	
 		else if(!gData.bIndexDone[eMainIndex::Top2] && !Check_IndexEmpty(eMainIndex::Top2))
 		{			
-			m_nMarkUnitCase++; m_nMarkUnitLoop.Set_LoopTime(gData.nLTime[eLT::Motion]);
+			m_nMarkUnitCase = 2; m_nMarkUnitLoop.Set_LoopTime(gData.nLTime[eLT::Motion]);
 			m_strLog.Format("Marking Start"); m_nMarkUnitLoop.Takt_Save(8, m_nMarkUnitCase, m_strLog);
 		}
 		else if(!gData.bIndexDone[eMainIndex::Top2] && Check_IndexEmpty(eMainIndex::Top2))
@@ -4447,7 +4481,8 @@ BOOL CSequenceMain::MarkUnitRun()
 			nQSize = static_cast<int>(m_qLensNoInspectDone.size());
 		}
 		
-		if(nQSize >= gData.nLensUseCnt[nMNo-1][nTNo-1] && m_qLensNoNG.empty()) //if(nQSize >= 141 && m_qLensNoNG.empty()) //done 
+		if (m_qLensNoNG.empty() &&
+			(m_pEquipData->bUseNgRateAlarm || nQSize >= gData.nLensUseCnt[nMNo-1][nTNo-1]))
 		{
 			g_objCommon.Move_Position(AX_MARK_UNIT_Z, eMark_Z::Ready);
 			m_nMarkUnitCase = 15; m_nMarkUnitLoop.Set_LoopTime(10000);
@@ -4594,8 +4629,47 @@ BOOL CSequenceMain::MarkUnitRun()
 		}
 		break;
 
+	case 16: // Wait for final Vision/ROS results before stopping for operator review
+		{
+			if (nMNo < 1 || nMNo > 3 || nTNo < 1 || nTNo > 10) break;
+
+			int targetCount = 0;
+			for (int lensNo = 1; lensNo <= 144; ++lensNo)
+			{
+				if (IsMarkReviewPocket(lensNo, m_pEquipData->nVisionDir)) ++targetCount;
+			}
+
+			const int good = gLot.nGoodCountZig[nMNo-1][nTNo-1];
+			const int ng = gLot.nNgCountZig[nMNo-1][nTNo-1];
+			const int empty = gLot.nEmptyCountZig[nMNo-1][nTNo-1];
+			const int total = good + ng + empty;
+			if (total != targetCount) break;
+			if (!g_objCommon.Check_Position(AX_MARK_UNIT_Z, eMark_Z::Ready)) break;
+
+			CString rateText = "판정 대상 없음";
+			CString thresholdText;
+			if (total > 0)
+			{
+				const double rate = 100.0 * (ng + empty) / total;
+				rateText.Format("%.2f%%", rate);
+				if (total >= m_pEquipData->nMinLensCount && rate >= m_pEquipData->dNgRate)
+					thresholdText = " (알람 기준 도달)";
+			}
+
+			CString review;
+			review.Format("Tray %s (MGZ %d / Slot %d)\nOK %d / NG %d / Empty %d\n"
+				"불량률(Empty 포함): %s%s\n"
+				"결과를 확인하신 후 Start를 눌러 주시기 바랍니다.",
+				gData.sZigIDMainIndex[eMainIndex::Mark], nMNo, nTNo,
+				good, ng, empty, rateText, thresholdText);
+			g_objLogFile.Save_HandlerLog(review);
+			m_nMarkUnitCase = 17;
+			g_objCommon.Show_Alarm(review);
+			return FALSE;
+		}
+
 	}
-	
+
 	// 8. (Error : 5200)
 	if (m_nMarkUnitLoop.Over_LoopTime()) 
 	{		
@@ -5649,7 +5723,7 @@ BOOL CSequenceMain::Check_InspectDone(const CString& sZigID, int nMZNo, int nTNo
 	DWORD dwTemp =(int)(dwTick - gData.dwInspectWait[nMNo][nSlot][nLens]);
 	if (!bDone) 
 	{
-		if (m_pEquipData->bUseInspectTimeOut && (dwTemp > (m_pEquipData->nInspectTimeOut*1000))) 
+		if (!m_pEquipData->bUseNgRateAlarm && m_pEquipData->bUseInspectTimeOut && (dwTemp > (m_pEquipData->nInspectTimeOut*1000)))
 		{
 			gData.nInspectInfo[nMNo][nSlot][nLens] = eLensInfo::NG;			
 			m_strLog.Format("Judge Time Over, SlotNo(%d), LensNo(%d)", nSlot+1, nLens+1);
