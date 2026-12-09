@@ -2185,7 +2185,7 @@ BOOL CSequenceMain::FeederRun()
 			
 			m_nFeederCase = 16; m_nFeederLoop.Set_LoopTime(5000);
 		}
-		else if(m_pEquipData->bUseBarcodeCtZig)
+		else if(!m_pEquipData->bUseMES && m_pEquipData->bUseBarcodeCtZig)
 		{
 			m_nFeederLoop.Takt_Save(3, m_nFeederCase, "Feeder X Move to Tray-Grip Pos");
 
@@ -2767,7 +2767,7 @@ BOOL CSequenceMain::FeederRun()
 			
 			m_nFeederCase = 66; m_nFeederLoop.Set_LoopTime(5000);
 		}
-		else if(m_pEquipData->bUseBarcodeCtZig)
+		else if(!m_pEquipData->bUseMES && m_pEquipData->bUseBarcodeCtZig)
 		{
 			m_nFeederLoop.Takt_Save(3, m_nFeederCase, "Feeder X Move to TrayGrip");
 
