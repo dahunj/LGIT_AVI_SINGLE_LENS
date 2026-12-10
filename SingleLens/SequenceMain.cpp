@@ -4459,7 +4459,11 @@ BOOL CSequenceMain::MarkUnitRun()
 				if (total > 0)
 				{
 					const double rate = 100.0 * (ng + empty) / total;				
-					if (total >= m_pEquipData->nMinLensCount && rate >= m_pEquipData->dNgRate) g_objCommon.Show_Error(7001);						
+					if (total >= m_pEquipData->nMinLensCount && rate >= m_pEquipData->dNgRate) 
+					{
+						g_objCommon.Show_Error(7001);
+						return FALSE;
+					}
 				}				
 			}
 		}
@@ -4608,7 +4612,6 @@ BOOL CSequenceMain::MarkUnitRun()
 			m_strLog.Format("Marking Done"); m_nMarkUnitLoop.Takt_Save(8, m_nMarkUnitCase, m_strLog);
 		}
 		break;
-
 	}
 	
 	// 8. (Error : 5200)

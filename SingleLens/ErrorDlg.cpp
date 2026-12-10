@@ -181,6 +181,26 @@ void CErrorDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 			m_btnErrRetry.ShowWindow(SW_HIDE);
 		}
 
+		
+		if(m_nErrNo == 7001)
+		{
+			int nMNo = gData.nMZNoMainIndex[eMainIndex::Mark];
+			int nTNo = gData.nSlotNoMainIndex[eMainIndex::Mark];
+
+			int good = gLot.nGoodCountZig[nMNo-1][nTNo-1];
+			int ng = gLot.nNgCountZig[nMNo-1][nTNo-1];
+			int empty = gLot.nEmptyCountZig[nMNo-1][nTNo-1];
+			int total = good + ng + empty;
+			double rate = 0.0;
+			if (total > 0)
+			{
+				rate = 100.0 * (ng + empty) / total;		
+			}
+
+			m_strErrSubMsg.Format("\r\n ==> Tray %02d, Total : %d, Good : %d, NG: %d, Rate : %0.2lf (Limit : %0.2lf)",
+				nTNo, gData.nLensUseCnt[nMNo-1][nTNo-1], good, ng + empty, rate, pEquipData->dNgRate);
+		}
+
 		if(m_nErrNo == 9030)
 		{
 			int nCase = g_objSequenceMain.Get_MainRunCase(AUTO_MZ_ELEVATOR);
