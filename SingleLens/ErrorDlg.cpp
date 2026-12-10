@@ -197,7 +197,7 @@ void CErrorDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 				rate = 100.0 * (ng + empty) / total;		
 			}
 
-			m_strErrSubMsg.Format("\r\n ==> Tray %02d, Total : %d, Good : %d, NG: %d, Rate : %0.2lf (Limit : %0.2lf)",
+			m_strErrSubMsg.Format("\r\n==> Tray %02d, Total : %d, Good : %d, NG: %d, Rate : %0.2lf (Limit : %0.2lf)\r\n==> 필요시 Cycle Stop 권장합니다.",
 				nTNo, gData.nLensUseCnt[nMNo-1][nTNo-1], good, ng + empty, rate, pEquipData->dNgRate);
 		}
 
