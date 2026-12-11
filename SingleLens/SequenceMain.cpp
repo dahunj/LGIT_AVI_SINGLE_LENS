@@ -1666,8 +1666,8 @@ BOOL CSequenceMain::MZElevRun()
 
 			g_dlgWork.PostMessage(UM_UPDATE_MZ_INFO,eMZ::Unload, NULL);
 
-			g_objCommon.Set_ElevCVRunCW();
-			theApp.uSleep(1);
+ 			g_objCommon.Set_ElevCVRunCW();
+ 			theApp.uSleep(1);
 			m_pThreadUnloadCV = AfxBeginThread(Thread_UnloadCV, NULL);
 
 			m_nMZElevCase++;m_nMZElevLoop.Set_LoopTime(gData.nLTime[eLT::CV]);
@@ -4446,7 +4446,7 @@ BOOL CSequenceMain::MarkUnitRun()
 		{
 			nQSize = static_cast<int>(m_qLensNoInspectDone.size());
 		}
-		
+		if(m_pEquipData->bUseNgRateAlarm && nQSize < gData.nLensUseCnt[nMNo-1][nTNo-1]) return TRUE;
 		if(m_pEquipData->bUseNgRateAlarm)
 		{
 			if(nQSize >= gData.nLensUseCnt[nMNo-1][nTNo-1])
@@ -4467,7 +4467,8 @@ BOOL CSequenceMain::MarkUnitRun()
 				}				
 			}
 		}
-		else if(nQSize >= gData.nLensUseCnt[nMNo-1][nTNo-1] && m_qLensNoNG.empty()) //if(nQSize >= 141 && m_qLensNoNG.empty()) //done 
+
+		if(nQSize >= gData.nLensUseCnt[nMNo-1][nTNo-1] && m_qLensNoNG.empty()) //if(nQSize >= 141 && m_qLensNoNG.empty()) //done 
 		{
 			g_objCommon.Move_Position(AX_MARK_UNIT_Z, eMark_Z::Ready);
 			m_nMarkUnitCase = 15; m_nMarkUnitLoop.Set_LoopTime(10000);
@@ -4826,7 +4827,8 @@ BOOL CSequenceMain::UnloadConveyorRun()
 		}
 		else
 		{
-			dwTick = GetTickCount();			
+			dwTick = GetTickCount();
+			m_pThreadUnloadCV = AfxBeginThread(Thread_UnloadCV, NULL);
 			m_nIndexTLoop.Takt_Save(10, m_nUnloadConveyorCase, "There is Empty Place for MZ on C/V");
 			m_nUnloadConveyorCase++; m_nUnloadConveyorLoop.Set_LoopTime(10000);
 		}
@@ -4836,7 +4838,8 @@ BOOL CSequenceMain::UnloadConveyorRun()
 		{
 			if(m_pDX01->iUldCvMZExist4)
 			{
-				nDetectCnt[3]++;
+				nDetectCnt[3]++;m_nUnloadConveyorLoop.Set_LoopTime(10000);
+
 				if(nDetectCnt[3] > 5)
 				{
 					m_nUnloadConveyorLoop.Takt_Save(10, m_nUnloadConveyorCase, "iUldCvMZExist4");
@@ -4850,7 +4853,7 @@ BOOL CSequenceMain::UnloadConveyorRun()
 		{
 			if(m_pDX01->iUldCvMZExist3)
 			{
-				nDetectCnt[2]++;
+				nDetectCnt[2]++;m_nUnloadConveyorLoop.Set_LoopTime(10000);
 				if(nDetectCnt[2] > 5){ 
 					m_nUnloadConveyorLoop.Takt_Save(10, m_nUnloadConveyorCase, "iUldCvMZExist3");
 					nDetectCnt[2] = 0;
@@ -4862,7 +4865,7 @@ BOOL CSequenceMain::UnloadConveyorRun()
 		{
 			if(m_pDX01->iUldCvMZExist2)
 			{
-				nDetectCnt[1]++;
+				nDetectCnt[1]++;m_nUnloadConveyorLoop.Set_LoopTime(10000);
 				if(nDetectCnt[1] > 5)
 				{ 
 					m_nUnloadConveyorLoop.Takt_Save(10, m_nUnloadConveyorCase, "iUldCvMZExist2");
@@ -4875,7 +4878,7 @@ BOOL CSequenceMain::UnloadConveyorRun()
 		{
 			if(m_pDX01->iUldCvMZExist1L)
 			{
-				nDetectCnt[0]++;
+				nDetectCnt[0]++;m_nUnloadConveyorLoop.Set_LoopTime(10000);
 				if(nDetectCnt[0] > 5)
 				{ 
 					m_nUnloadConveyorLoop.Takt_Save(10, m_nUnloadConveyorCase, "iUldCvMZExist1Left");
@@ -4886,7 +4889,7 @@ BOOL CSequenceMain::UnloadConveyorRun()
 		}		
 		nDetectCnt[5]++;
 		if(nDetectCnt[5] > 8)
-		{
+		{			
 			for(int i = 0; i < 6; i++) nDetectCnt[i] = 0;		
 		}				
 		break;
@@ -4914,8 +4917,7 @@ BOOL CSequenceMain::UnloadConveyorRun()
 		break;
 	case 5:
 		g_objCommon.Set_LdStopper1Down();
-		g_objCommon.Move_Position(AX_MZ_ELEVATOR_Z, eElv_Z::FromLdCV);
-		m_nMZElevCase = ElvBranch::Start; // Slide over Check 
+		g_objCommon.Move_Position(AX_MZ_ELEVATOR_Z, eElv_Z::FromLdCV);		
 		m_nUnloadConveyorLoop.Takt_Save(10, m_nUnloadConveyorCase, "Set_LdStopper1Down");
 		m_nUnloadConveyorCase++; m_nUnloadConveyorLoop.Set_LoopTime(10000);	
 	case 6:
