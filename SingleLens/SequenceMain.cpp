@@ -1251,6 +1251,7 @@ BOOL CSequenceMain::MZElevRun()
 	case 93:
 		if(gData.bRcpChange[eVision::TC] && gData.bRcpChange[eVision::BC] && gData.bRcpChange[eVision::T2] )
 		{
+			gData.sVModel[nMZNo-1] = m_sRecipe;
 			m_nTopInspectCase = 8; m_nTopInspectLoop.Set_LoopTime(10000);	
 		}
 		break;
@@ -1574,6 +1575,7 @@ BOOL CSequenceMain::MZElevRun()
 	case 96:
 		if(gData.bRcpChange[eVision::TC] && gData.bRcpChange[eVision::BC] && gData.bRcpChange[eVision::T2] )
 		{
+			gData.sVModel[nMZNo-1] = m_sRecipe;
 			m_nTopInspectCase = 16; m_nTopInspectLoop.Set_LoopTime(10000);	
 		}
 		break;
@@ -3375,7 +3377,7 @@ BOOL CSequenceMain::TopInspectorRun()
 
 	static DWORD dwStartTop = 0, dwEndTop = 0;
 	
-
+	static int nMNo = 0;
 
 	if(gData.bCycleStop)
 	{
@@ -3407,10 +3409,10 @@ BOOL CSequenceMain::TopInspectorRun()
 				m_nTopInspectCase = 0; m_nTopInspectLoop.Set_LoopTime(gData.nLTime[eLT::Motion]);	
 				m_strLog.Format("Top Vision Done"); m_nTopInspectLoop.Takt_Save(5, m_nTopInspectCase, m_strLog);
 			}
-// 			else if(m_pEquipData->bUseAutoRecipeChange && m_pEquipData->bUseTopVision)
-// 			{
-// 				m_nTopInspectCase = 31; m_nTopInspectLoop.Set_LoopTime(10000);
-// 			}
+ 			else if(m_pEquipData->bUseAutoRecipeChange && m_pEquipData->bUseTopVision)
+ 			{
+ 				m_nTopInspectCase = 31; m_nTopInspectLoop.Set_LoopTime(10000);
+ 			}
 			else
 			{
 				gData.nInspectCnt[eVision::TC] = 0;
@@ -3456,40 +3458,34 @@ BOOL CSequenceMain::TopInspectorRun()
 	
 		//Auto Recipe Change 
 	case 31:
-		m_sRecipe = gData.sZigIDMainIndex[eMainIndex::Top].Left(3);
-		if(m_sRecipe != "")
+		nMNo = gData.nMZNoMainIndex[eMainIndex::Top];
+		if(gData.sVModel[nMNo-1] != "")
 		{
-			if(m_sRecipe == "CA1")
+			if(gData.sVModel[nMNo-1] == "L1")
 			{
 				if(!Get_RecipeData(eVision::TC, "P1")) break;
-				g_objInspector.Set_RecipeLoad("TC", gData.sMZIDMainIdex[eMainIndex::Top], gData.sZigIDMainIndex[eMainIndex::Top], "L1", gData.nMZNo[eMainIndex::Top]);
+				//g_objInspector.Set_RecipeLoad("TC", gData.sMZIDMainIdex[eMainIndex::Top], gData.sZigIDMainIndex[eMainIndex::Top], "L1", gData.nMZNo[eMainIndex::Top]);
 			}
-			if(m_sRecipe == "CA2")
+			if(gData.sVModel[nMNo-1] == "L2")
 			{
 				if(!Get_RecipeData(eVision::TC, "P2")) break;
-				g_objInspector.Set_RecipeLoad("TC", gData.sMZIDMainIdex[eMainIndex::Top], gData.sZigIDMainIndex[eMainIndex::Top], "L2", gData.nMZNo[eMainIndex::Top]);
+				//g_objInspector.Set_RecipeLoad("TC", gData.sMZIDMainIdex[eMainIndex::Top], gData.sZigIDMainIndex[eMainIndex::Top], "L2", gData.nMZNo[eMainIndex::Top]);
 			}
-			if(m_sRecipe == "CA3")
+			if(gData.sVModel[nMNo-1] == "L3")
 			{
 				if(!Get_RecipeData(eVision::TC, "P3")) break;
-				g_objInspector.Set_RecipeLoad("TC", gData.sMZIDMainIdex[eMainIndex::Top], gData.sZigIDMainIndex[eMainIndex::Top], "L3", gData.nMZNo[eMainIndex::Top]);
+				//g_objInspector.Set_RecipeLoad("TC", gData.sMZIDMainIdex[eMainIndex::Top], gData.sZigIDMainIndex[eMainIndex::Top], "L3", gData.nMZNo[eMainIndex::Top]);
 			}
-			if(m_sRecipe == "CA4")
+			if(gData.sVModel[nMNo-1] == "L4")
 			{
 				if(!Get_RecipeData(eVision::TC, "P4")) break;
-				g_objInspector.Set_RecipeLoad("TC", gData.sMZIDMainIdex[eMainIndex::Top], gData.sZigIDMainIndex[eMainIndex::Top], "L4", gData.nMZNo[eMainIndex::Top]);
+				//g_objInspector.Set_RecipeLoad("TC", gData.sMZIDMainIdex[eMainIndex::Top], gData.sZigIDMainIndex[eMainIndex::Top], "L4", gData.nMZNo[eMainIndex::Top]);
 			}
-			m_strLog.Format("MZID:%s, TrayID:%s, Recipe:%s, TopVision", gData.sMZIDMainIdex[eMainIndex::Top], gData.sZigIDMainIndex[eMainIndex::Top], m_sRecipe);
+			m_strLog.Format("MZID:%s, TrayID:%s, Recipe:%s, TopVision", gData.sMZIDMainIdex[eMainIndex::Top], gData.sZigIDMainIndex[eMainIndex::Top], gData.sVModel[nMNo-1]);
 			g_objLogFile.Save_TestLog(m_strLog);
-			m_strLog.Format("Period:%0.2lf,PitchX:%0.2lf,PitchY:%0.2lf,dStartX:%0.2lf,dStartY:%0.2lf,dStartZ:%0.2lf,dVel:%0.2lf,Count:%d",
-				gRcp.dPeriod[eVision::TC], gRcp.dPitchX[eVision::TC], gRcp.dPitchY[eVision::TC], gRcp.dStartX[eVision::TC],gRcp.dStartY[eVision::TC],gRcp.dStartZ[eVision::TC], gRcp.dVelocity[eVision::TC], gRcp.nCount[eVision::TC]);
-			g_objLogFile.Save_TestLog(m_strLog);
-			m_nTopInspectCase = 32; m_nTopInspectLoop.Set_LoopTime(10000);	
-		}
-		break;
-	case 32:
-		if(gData.bRcpChange[eVision::TC])
-		{
+// 			m_strLog.Format("Period:%0.2lf,PitchX:%0.2lf,PitchY:%0.2lf,dStartX:%0.2lf,dStartY:%0.2lf,dStartZ:%0.2lf,dVel:%0.2lf,Count:%d",
+// 				gRcp.dPeriod[eVision::TC], gRcp.dPitchX[eVision::TC], gRcp.dPitchY[eVision::TC], gRcp.dStartX[eVision::TC],gRcp.dStartY[eVision::TC],gRcp.dStartZ[eVision::TC], gRcp.dVelocity[eVision::TC], gRcp.nCount[eVision::TC]);
+// 			g_objLogFile.Save_TestLog(m_strLog);
 			m_nTopInspectCase = 2; m_nTopInspectLoop.Set_LoopTime(10000);	
 		}
 		break;
@@ -3710,8 +3706,10 @@ BOOL CSequenceMain::BtmInspectorRun()
 	static double	dBtmUnitX, dBtmUnitY, dBtmUnitZ = 0.0;
 	static double dBtmZ;
 	static int nLensNo = 0;
-
+	static int nMNo = 0;
 	static DWORD dwStartBtm = 0, dwEndBtm = 0;
+
+
 
 
 	if(gData.bCycleStop)
@@ -3742,10 +3740,10 @@ BOOL CSequenceMain::BtmInspectorRun()
 				m_nBtmInspectCase = 0; m_nBtmInspectLoop.Set_LoopTime(gData.nLTime[eLT::Motion]);	
 				m_strLog.Format("Btm Vision Done"); m_nBtmInspectLoop.Takt_Save(5, m_nBtmInspectCase, m_strLog);
 			}
-// 			else if(m_pEquipData->bUseAutoRecipeChange && m_pEquipData->bUseBtmVision)
-// 			{
-// 				m_nBtmInspectCase = 31; m_nBtmInspectLoop.Set_LoopTime(10000);
-// 			}
+			else if(m_pEquipData->bUseAutoRecipeChange && m_pEquipData->bUseBtmVision)
+			{
+				m_nBtmInspectCase = 31; m_nBtmInspectLoop.Set_LoopTime(10000);
+			}
 			else
 			{
 				gData.nInspectCnt[eVision::BC] = 0;
@@ -3786,51 +3784,43 @@ BOOL CSequenceMain::BtmInspectorRun()
 		return TRUE;
 
 		//Auto Recipe Change 
-	case 31:
-		m_sRecipe = gData.sZigIDMainIndex[eMainIndex::Btm].Left(3);
-		if(m_sRecipe != "")
+	case 31:		
+		nMNo = gData.nMZNoMainIndex[eMainIndex::Btm];
+		if(gData.sVModel[nMNo-1] != "")
 		{
-			if(m_sRecipe == "CA1")
+			if(gData.sVModel[nMNo-1] == "L1")
 			{
 				if(!Get_RecipeData(eVision::BC, "P1")) break;
-				g_objInspector.Set_RecipeLoad("BC", gData.sMZIDMainIdex[eMainIndex::Btm], gData.sZigIDMainIndex[eMainIndex::Btm], "L1", gData.nMZNo[eMainIndex::Btm]);
+				//g_objInspector.Set_RecipeLoad("BC", gData.sMZIDMainIdex[eMainIndex::Btm], gData.sZigIDMainIndex[eMainIndex::Btm], "L1", gData.nMZNo[eMainIndex::Btm]);
 			}
-			if(m_sRecipe == "CA2")
+			if(gData.sVModel[nMNo-1] == "L2")
 			{
 				if(!Get_RecipeData(eVision::BC, "P2")) break;
-				g_objInspector.Set_RecipeLoad("BC", gData.sMZIDMainIdex[eMainIndex::Btm], gData.sZigIDMainIndex[eMainIndex::Btm], "L2", gData.nMZNo[eMainIndex::Btm]);
+				//g_objInspector.Set_RecipeLoad("BC", gData.sMZIDMainIdex[eMainIndex::Btm], gData.sZigIDMainIndex[eMainIndex::Btm], "L2", gData.nMZNo[eMainIndex::Btm]);
 			}
-			if(m_sRecipe == "CA3")
+			if(gData.sVModel[nMNo-1] == "L3")
 			{
 				if(!Get_RecipeData(eVision::BC, "P3")) break;
-				g_objInspector.Set_RecipeLoad("BC", gData.sMZIDMainIdex[eMainIndex::Btm], gData.sZigIDMainIndex[eMainIndex::Btm], "L3", gData.nMZNo[eMainIndex::Btm]);
+				//g_objInspector.Set_RecipeLoad("BC", gData.sMZIDMainIdex[eMainIndex::Btm], gData.sZigIDMainIndex[eMainIndex::Btm], "L3", gData.nMZNo[eMainIndex::Btm]);
 			}
-			if(m_sRecipe == "CA4")
+			if(gData.sVModel[nMNo-1] == "L4")
 			{
 				if(!Get_RecipeData(eVision::BC, "P4")) break;
-				g_objInspector.Set_RecipeLoad("BC", gData.sMZIDMainIdex[eMainIndex::Btm], gData.sZigIDMainIndex[eMainIndex::Btm], "L4", gData.nMZNo[eMainIndex::Btm]);
+				//g_objInspector.Set_RecipeLoad("BC", gData.sMZIDMainIdex[eMainIndex::Btm], gData.sZigIDMainIndex[eMainIndex::Btm], "L4", gData.nMZNo[eMainIndex::Btm]);
 			}
-			m_strLog.Format("MZID:%s, TrayID:%s, Recipe:%s, BtmVision", gData.sMZIDMainIdex[eMainIndex::Btm], gData.sZigIDMainIndex[eMainIndex::Btm], m_sRecipe);
+			m_strLog.Format("MZID:%s, TrayID:%s, Recipe:%s, BtmVision", gData.sMZIDMainIdex[eMainIndex::Btm], gData.sZigIDMainIndex[eMainIndex::Btm], gData.sVModel[nMNo-1]);
 			g_objLogFile.Save_TestLog(m_strLog);
 			m_strLog.Format("Period:%0.2lf,PitchX:%0.2lf,PitchY:%0.2lf,dStartX:%0.2lf,dStartY:%0.2lf,dStartZ:%0.2lf,dVel:%0.2lf,Count:%d",
 				gRcp.dPeriod[eVision::BC], gRcp.dPitchX[eVision::BC], gRcp.dPitchY[eVision::BC], gRcp.dStartX[eVision::BC], gRcp.dStartY[eVision::BC], gRcp.dStartZ[eVision::BC], gRcp.dVelocity[eVision::BC], gRcp.nCount[eVision::BC]);
 			g_objLogFile.Save_TestLog(m_strLog);
-			m_nBtmInspectCase = 32; m_nBtmInspectLoop.Set_LoopTime(10000);	
-		}
-		break;
-	case 32:
-		if(gData.bRcpChange[eVision::BC])
-		{
 			m_nBtmInspectCase = 2; m_nBtmInspectLoop.Set_LoopTime(10000);	
 		}
 		break;
-
 	case 2:
 		if(g_objCommon.Check_Position(AX_BTM_INSPECTOR_Z, eBtmInspect_Z::Ready))
 		{
 			Init_BtmZig();
-			nBtmXPos = 1; nBtmYPos = 1;
-			
+			nBtmXPos = 1; nBtmYPos = 1;			
 			m_nBtmInspectCase++; m_nBtmInspectLoop.Set_LoopTime(gData.nLTime[eLT::Motion]);
 			m_strLog.Format("Btm Vision Use"); m_nBtmInspectLoop.Takt_Save(7, m_nBtmInspectCase, m_strLog);		
 		}
@@ -4236,11 +4226,11 @@ BOOL CSequenceMain::MarkUnitRun()
 				gData.bTop2Done = TRUE;
 				m_nMarkUnitCase = 1; m_nMarkUnitLoop.Set_LoopTime(gData.nLTime[eLT::Motion]);	
 			}
-// 			else if(m_pEquipData->bUseAutoRecipeChange && m_pEquipData->bUseTop2Vision)
-// 			{
-// 				gData.bTop2Done = FALSE;
-// 				m_nMarkUnitCase = 61; m_nMarkUnitLoop.Set_LoopTime(10000);
-// 			}
+			else if(m_pEquipData->bUseAutoRecipeChange && m_pEquipData->bUseTop2Vision)
+			{
+				gData.bTop2Done = FALSE;
+				m_nMarkUnitCase = 61; m_nMarkUnitLoop.Set_LoopTime(10000);
+			}
 			else
 			{
 				gData.bTop2Done = FALSE; gData.nCurTop2YPos = 0;
@@ -4288,44 +4278,38 @@ BOOL CSequenceMain::MarkUnitRun()
 		return TRUE;
 
 		//Auto Recipe Change 
-	case 61:
-		m_sRecipe = gData.sZigIDMainIndex[eMainIndex::Top2].Left(3);
-		if(m_sRecipe != "")
+	case 61:			
+		nMNo = gData.nMZNoMainIndex[eMainIndex::Top2];
+		if(gData.sVModel[nMNo-1] != "")
 		{
-			if(m_sRecipe == "CA1")
+			if(gData.sVModel[nMNo-1] == "L1")
 			{
 				if(!Get_RecipeData(eVision::T2, "P1")) break;
-				g_objInspector.Set_RecipeLoad("TC", gData.sMZIDMainIdex[eMainIndex::Top2], gData.sZigIDMainIndex[eMainIndex::Top2], "L1", gData.nMZNo[eMainIndex::Top2]);
+				//g_objInspector.Set_RecipeLoad("TC", gData.sMZIDMainIdex[eMainIndex::Top2], gData.sZigIDMainIndex[eMainIndex::Top2], "L1", gData.nMZNo[eMainIndex::Top2]);
 			}
-			if(m_sRecipe == "CA2")
+			if(gData.sVModel[nMNo-1] == "L2")
 			{
 				if(!Get_RecipeData(eVision::T2, "P2")) break;
-				g_objInspector.Set_RecipeLoad("TC", gData.sMZIDMainIdex[eMainIndex::Top2], gData.sZigIDMainIndex[eMainIndex::Top2], "L2", gData.nMZNo[eMainIndex::Top2]);
+				//g_objInspector.Set_RecipeLoad("TC", gData.sMZIDMainIdex[eMainIndex::Top2], gData.sZigIDMainIndex[eMainIndex::Top2], "L2", gData.nMZNo[eMainIndex::Top2]);
 			}
-			if(m_sRecipe == "CA3")
+			if(gData.sVModel[nMNo-1] == "L3")
 			{
 				if(!Get_RecipeData(eVision::T2, "P3")) break;
-				g_objInspector.Set_RecipeLoad("TC", gData.sMZIDMainIdex[eMainIndex::Top2], gData.sZigIDMainIndex[eMainIndex::Top2], "L3", gData.nMZNo[eMainIndex::Top2]);
+				//g_objInspector.Set_RecipeLoad("TC", gData.sMZIDMainIdex[eMainIndex::Top2], gData.sZigIDMainIndex[eMainIndex::Top2], "L3", gData.nMZNo[eMainIndex::Top2]);
 			}
-			if(m_sRecipe == "CA4")
+			if(gData.sVModel[nMNo-1] == "L4")
 			{
 				if(!Get_RecipeData(eVision::T2, "P4")) break;
-				g_objInspector.Set_RecipeLoad("TC", gData.sMZIDMainIdex[eMainIndex::Top2], gData.sZigIDMainIndex[eMainIndex::Top2], "L4", gData.nMZNo[eMainIndex::Top2]);
+				//g_objInspector.Set_RecipeLoad("TC", gData.sMZIDMainIdex[eMainIndex::Top2], gData.sZigIDMainIndex[eMainIndex::Top2], "L4", gData.nMZNo[eMainIndex::Top2]);
 			}
-			m_strLog.Format("MZID:%s, TrayID:%s, Recipe:%s, TopVision", gData.sMZIDMainIdex[eMainIndex::Top2], gData.sZigIDMainIndex[eMainIndex::Top2], m_sRecipe);
+			m_strLog.Format("MZID:%s, TrayID:%s, Recipe:%s, TopVision", gData.sMZIDMainIdex[eMainIndex::Top2], gData.sZigIDMainIndex[eMainIndex::Top2], gData.sVModel[nMNo-1]);
 			g_objLogFile.Save_TestLog(m_strLog);
 			m_strLog.Format("Period:%0.2lf,PitchX:%0.2lf,PitchY:%0.2lf,dStartX:%0.2lf,dStartY:%0.2lf,dStartZ:%0.2lf,dVel:%0.2lf,Count:%d",
 				gRcp.dPeriod[eVision::T2], gRcp.dPitchX[eVision::T2], gRcp.dPitchY[eVision::T2], gRcp.dStartX[eVision::T2],gRcp.dStartY[eVision::T2],gRcp.dStartZ[eVision::T2], gRcp.dVelocity[eVision::T2], gRcp.nCount[eVision::T2]);
 			g_objLogFile.Save_TestLog(m_strLog);
 			m_nMarkUnitCase = 32; m_nMarkUnitLoop.Set_LoopTime(10000);	
 		}
-		break;
-	case 62:
-		if(gData.bRcpChange[eVision::T2])
-		{
-			m_nMarkUnitCase = 32; m_nMarkUnitLoop.Set_LoopTime(10000);	
-		}
-		break;
+		break;	
 	case 32:
 		if(g_objAJinAXL.Is_Done(AX_MARK_UNIT_Z))
 		{			
