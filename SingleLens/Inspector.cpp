@@ -598,7 +598,7 @@ void CInspector::Set_RecipeLoad(CString sGbn, CString sMZID, CString sTrayID, CS
 	if(sGbn == "TC") gData.bRcpChange[eVision::TC] = FALSE;
 	if(sGbn == "BC") gData.bRcpChange[eVision::BC] = FALSE;
 	if(sGbn == "T2") gData.bRcpChange[eVision::T2] = FALSE;
-	Send_Command(VISION_PC1, strSendCmd);
+	//Send_Command(VISION_PC1, strSendCmd);
 }
 
 void CInspector::Set_MoveComplete(int nVPc, CString sGbn)

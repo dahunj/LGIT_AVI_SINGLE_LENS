@@ -170,6 +170,7 @@ void CErrorDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 			|| m_nErrNo == 3473 || m_nErrNo == 3483 			
 			|| m_nErrNo == 3476 || m_nErrNo == 3486 //MES
 			|| m_nErrNo == 3775 || m_nErrNo == 3785 //MES
+			|| m_nErrNo == 3493 || m_nErrNo == 3496
 			) 
 		{
 			m_btnErrRetry.EnableWindow(TRUE);
@@ -461,6 +462,13 @@ void CErrorDlg::OnBnClickedBtnErrRetry()
 
 	switch (m_nErrNo) 
 	{
+	case 3493:
+		g_objSequenceMain.Set_MainRunCase(AUTO_MZ_ELEVATOR, 94);
+		break;
+	case 3496:
+		g_objSequenceMain.Set_MainRunCase(AUTO_MZ_ELEVATOR, 97);
+		break;
+
 	case 3408:
 		g_objSequenceMain.Set_MainRunCase(AUTO_MZ_ELEVATOR, 9);
 		break;
