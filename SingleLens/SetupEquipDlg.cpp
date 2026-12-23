@@ -171,6 +171,7 @@ BEGIN_MESSAGE_MAP(CSetupEquipDlg, CDialogEx)
 	ON_BN_CLICKED(IDC_BTN_SAVE_USER, &CSetupEquipDlg::OnBnClickedBtnSaveUser)
 	ON_STN_CLICKED(IDC_STC_NG_RATE, &CSetupEquipDlg::OnStnClickedStcNgRate)
 	ON_STN_CLICKED(IDC_STC_MIN_LENS_CNT, &CSetupEquipDlg::OnStnClickedStcMinLensCnt)
+	ON_BN_CLICKED(IDC_CHK_RECIPE_CHANGE, &CSetupEquipDlg::OnBnClickedChkRecipeChange)
 END_MESSAGE_MAP()
 
 // CSetupEquipDlg 메시지 처리기입니다.
@@ -1098,7 +1099,12 @@ void CSetupEquipDlg::OnBnClickedChkUseMes()
 	{
 		m_chkUseBarcodeCtZig.SetCheck(TRUE);
 		m_chkUseBarcodeMGZ.SetCheck(TRUE);
+		
 	}	
+	if(!m_chkUseMES.GetCheck())
+	{
+		m_chkAutoRecipeChange.SetCheck(FALSE);
+	}
 }
 
 void CSetupEquipDlg::OnStnClickedStcNoWorkTime()
@@ -1288,5 +1294,18 @@ void CSetupEquipDlg::OnStnClickedStcMinLensCnt()
 	m_stcNgRate[1].SetWindowText(strNew);
 
 	m_strLog.Format("[Equip Mode] Min Lens Count :%s ", strNew);
+	g_objLogFile.Save_HandlerLog(m_strLog);
+}
+
+
+void CSetupEquipDlg::OnBnClickedChkRecipeChange()
+{
+	if(!m_chkUseMES.GetCheck())
+	{
+		m_chkAutoRecipeChange.SetCheck(FALSE);
+		AfxMessageBox("Cannot Use without MES Use");
+	}
+	
+	m_strLog.Format("[Equip Mode] Use Auto RecipeChange Checked");
 	g_objLogFile.Save_HandlerLog(m_strLog);
 }

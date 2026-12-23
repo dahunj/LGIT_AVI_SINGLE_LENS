@@ -139,6 +139,7 @@ void CInspector::Get_LotStart(CString sMZID, CString sMZNo)
 	 int nMNo = atoi(sMZNo);
 
 	Set_LotReady(1, sMZID, nMNo);
+	Set_RecipeComplete(1, "");
 	/*Set_LotReady(2, gData.sLotID[0]);
 	Set_LotReady(3, gData.sLotID[0]);
 	Set_LotReady(4, gData.sLotID[0]);*/

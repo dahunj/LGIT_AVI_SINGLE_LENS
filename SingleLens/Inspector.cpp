@@ -497,9 +497,12 @@ void CInspector::Get_ErrorRequest(int nVPc, CString sErrNo, CString sErrMsg)
 
 void CInspector::Get_RecipeComplete(int nVPc, CString sGbn, CString sTrayID, CString sRecipe)
 {
-	if(sGbn == "TC") gData.bRcpChange[eVision::TC] = TRUE;
-	if(sGbn == "BC") gData.bRcpChange[eVision::BC] = TRUE;
-	if(sGbn == "T2") gData.bRcpChange[eVision::T2] = TRUE;
+	gData.bRcpChange[eVision::TC] = TRUE;
+	gData.bRcpChange[eVision::BC] = TRUE;
+	gData.bRcpChange[eVision::T2] = TRUE;
+// 	if(sGbn == "TC") gData.bRcpChange[eVision::TC] = TRUE;
+// 	if(sGbn == "BC") gData.bRcpChange[eVision::BC] = TRUE;
+// 	if(sGbn == "T2") gData.bRcpChange[eVision::T2] = TRUE;
 }
 
 void CInspector::Set_StatusUpdate(int nStatus)

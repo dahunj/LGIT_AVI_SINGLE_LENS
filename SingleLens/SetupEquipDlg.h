@@ -172,6 +172,7 @@ public:
 	afx_msg void OnBnClickedBtnSaveUser();
 	afx_msg void OnStnClickedStcNgRate();
 	afx_msg void OnStnClickedStcMinLensCnt();
+	afx_msg void OnBnClickedChkRecipeChange();
 };
 
 ///////////////////////////////////////////////////////////////////////////////
