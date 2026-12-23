@@ -2075,7 +2075,7 @@ void CWorkDlg::OnStnClickedStcOperId()
 
 void CWorkDlg::OnBnClickedBtnMesOnline()
 {
-	if (gData.sOperID.GetLength() < 4 || gData.sOperID != "SY") { AfxMessageBox("Input the Operator ID....."); return; }
+	if (gData.sOperID.GetLength() < 4 && gData.sOperID != "SY") { AfxMessageBox("Input the Operator ID....."); return; }
 
 	EQUIP_DATA *pEquipData = g_objDataManager.Get_pEquipData();
 	if (!pEquipData->bUseMES) return;
@@ -2088,7 +2088,7 @@ void CWorkDlg::OnBnClickedBtnMesOnline()
 
 void CWorkDlg::OnBnClickedBtnMesOffline()
 {
-	if (gData.sOperID.GetLength() < 4 || gData.sOperID != "SY") { AfxMessageBox("Input the Operator ID....."); return; }
+	if (gData.sOperID.GetLength() < 4 && gData.sOperID != "SY") { AfxMessageBox("Input the Operator ID....."); return; }
 
 	g_objMesAgent.Set_ControlState(2, gData.sOperID);
 
@@ -2100,7 +2100,7 @@ void CWorkDlg::OnBnClickedBtnMesOffline()
 
 void CWorkDlg::OnBnClickedBtnMesConnect()
 {
-	if (gData.sOperID.GetLength() < 4 || gData.sOperID != "SY") { AfxMessageBox("Input the Operator ID....."); return; }
+	if (gData.sOperID.GetLength() < 4 && gData.sOperID != "SY") { AfxMessageBox("Input the Operator ID....."); return; }
 
 	g_objMesAgent.Initialize();
 	g_objLogFile.Save_HandlerLog("[Work Dialog] MES Connect Button Click.");
@@ -2109,7 +2109,7 @@ void CWorkDlg::OnBnClickedBtnMesConnect()
 
 void CWorkDlg::OnBnClickedBtnMesDisconnect()
 {
-	if (gData.sOperID.GetLength() < 4 || gData.sOperID != "SY") { AfxMessageBox("Input the Operator ID....."); return; }
+	if (gData.sOperID.GetLength() < 4 && gData.sOperID != "SY") { AfxMessageBox("Input the Operator ID....."); return; }
 
 	g_objMesAgent.Terminate();
 	g_objLogFile.Save_HandlerLog("[Work Dialog] MES Disconnect Button Click.");
@@ -2118,7 +2118,7 @@ void CWorkDlg::OnBnClickedBtnMesDisconnect()
 
 void CWorkDlg::OnBnClickedBtnMesAbort()
 {
-	if (gData.sOperID.GetLength() < 4 || gData.sOperID != "SY") { AfxMessageBox("Input the Operator ID....."); return; }
+	if (gData.sOperID.GetLength() < 4 && gData.sOperID != "SY") { AfxMessageBox("Input the Operator ID....."); return; }
 
 	EQUIP_DATA *pEquipData = g_objDataManager.Get_pEquipData();
 	if (!pEquipData->bUseMES) return;

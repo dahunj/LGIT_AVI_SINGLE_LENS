@@ -94,7 +94,7 @@ void CInspector::Receive_Command(int nVPc, CString sCommand)
 	}
 	else if (strCmd == "INSPECT") 
 	{
-		g_objLogFile.Save_TestLog(strLog);
+		
 		if (strOp == "COMPLETE") Get_InspectComplete(nVPc, strA[0], strA[1], strA[2], strA[3], strA[4], strA[5], strA[6], strA[7]);
 	}
 	else if (strCmd == "AMOVE")

@@ -161,17 +161,15 @@ void CErrorDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 		//////////////
 
 		m_Edit_ID.ShowWindow(SW_HIDE);
-		if (m_nErrNo == 3408 ||
-			m_nErrNo == 4605 || m_nErrNo == 4905 // vision 
-			|| m_nErrNo == 3416
+		if (m_nErrNo == 4605 || m_nErrNo == 4905 // vision 
 			|| m_nErrNo == 3472  || m_nErrNo == 3482 //MGZ Barcode Retry 
 			|| m_nErrNo == 3773 || m_nErrNo == 3783  //Tray Barcode Retry 
 			|| m_nErrNo == 3474
 			|| m_nErrNo == 3473 || m_nErrNo == 3483 			
 			|| m_nErrNo == 3476 || m_nErrNo == 3486 //MES
 			|| m_nErrNo == 3775 || m_nErrNo == 3785 //MES
-			|| m_nErrNo == 3493 || m_nErrNo == 3496
-			|| m_nErrNo == 3492 || m_nErrNo == 3495
+			|| m_nErrNo == 4093 || m_nErrNo == 4096
+			|| m_nErrNo == 4092 || m_nErrNo == 4095
 			) 
 		{
 			m_btnErrRetry.EnableWindow(TRUE);
@@ -463,38 +461,30 @@ void CErrorDlg::OnBnClickedBtnErrRetry()
 
 	switch (m_nErrNo) 
 	{
-	case 3493:
+	case 4093:
 		g_objSequenceMain.Set_MainRunCase(AUTO_MZ_ELEVATOR, 94);
 		break;
-	case 3496:
+	case 4096:
 		g_objSequenceMain.Set_MainRunCase(AUTO_MZ_ELEVATOR, 97);
 		break;
-	case 3492:
+	case 4092:
 		g_objSequenceMain.Set_MainRunCase(AUTO_MZ_ELEVATOR, 94);
 		break;
-	case 3495:
+	case 4095:
 		g_objSequenceMain.Set_MainRunCase(AUTO_MZ_ELEVATOR, 97);
-		break;
-
-	case 3408:
-		g_objSequenceMain.Set_MainRunCase(AUTO_MZ_ELEVATOR, 9);
-		break;
+		break;	
 	case 4605:
 		g_objSequenceMain.Set_MainRunCase(AUTO_TOP_INSPECT, 3);
 		break;
 	case 4905:
 		g_objSequenceMain.Set_MainRunCase(AUTO_BTM_INSPECT, 3);
-		break;
-	case 3416:
-		g_objSequenceMain.Set_MainRunCase(AUTO_MZ_ELEVATOR, 17);
-		break;
+		break;	
 	case 3472:
 		g_objSequenceMain.Set_MainRunCase(AUTO_MZ_ELEVATOR, 71);
 		break;
 	case 3473:
 		g_objSequenceMain.Set_MainRunCase(AUTO_MZ_ELEVATOR, 74);
 		break;
-
 	case 3482:
 		g_objSequenceMain.Set_MainRunCase(AUTO_MZ_ELEVATOR, 81);
 		break;

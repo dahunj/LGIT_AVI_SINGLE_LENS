@@ -319,6 +319,7 @@ typedef struct
 	CString sUserName;
 
 	CString	sVModel[3];	//MZ Number 1~3
+	int		nCtZigCnt[3];
 
 } GLOVAL_DATA;
 

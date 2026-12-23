@@ -386,7 +386,7 @@ void CSingleLensDlg::OnTimer(UINT_PTR nIDEvent)
 		Display_DateTime();
 		Set_InsideLight();
 		Set_NoWork();
-		Set_MarkerTimeout();
+		//Set_MarkerTimeout();
 		Set_OperMode();
 		Set_ToastMsg();
 		break;
@@ -1181,7 +1181,7 @@ void CSingleLensDlg::Set_MarkerTimeout()
 	if (nTerm < pEquipData->nMarkTimeout * 60 * 60 * 1000) return;	// 초 -> 밀리초
 
 	dwMarkBegin = GetTickCount();
-	g_objCommon.Show_Alarm("Need to Change Maker");
+	g_objCommon.Show_Alarm("Need to Change Marker");
 }
 
 void CSingleLensDlg::Set_OperMode()
