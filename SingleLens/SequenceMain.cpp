@@ -2219,7 +2219,10 @@ BOOL CSequenceMain::FeederRun()
 	case 93:
 		if(gData.bRcpChange[eVision::TC] && gData.bRcpChange[eVision::BC] && gData.bRcpChange[eVision::T2] )
 		{
-			gData.sVModel[nMNo-1] = m_sRecipe;
+			if(gData.nCtZigCnt[nMNo-1] == 1)
+			{
+				gData.sVModel[nMNo-1] = m_sRecipe;
+			}
 			m_nFeederCase = 75; m_nFeederLoop.Set_LoopTime(10000);	
 		}
 		break;
@@ -2847,7 +2850,7 @@ BOOL CSequenceMain::FeederRun()
 							
 
 				if(gData.nCtZigCnt[nMNo-1] == 0)
-				{
+				{					
 					g_objInspector.Set_RecipeLoad("", "", "", "L1",nMNo);
 					g_objInspector.Set_LotStart(gData.sMZIDElevLoad[gData.nSlotNoFeeder-1], nMNo, gData.nCtZigTotalCnt[eMZ::Ready] , gData.nLensTotalCnt[eMZ::Ready], gMes.sHostRecipe[eMZ::Ready]);
 				}
@@ -2855,7 +2858,7 @@ BOOL CSequenceMain::FeederRun()
 			else
 			{
 				if(gData.nCtZigCnt[nMNo-1] == 0)
-				{
+				{					
 					g_objInspector.Set_RecipeLoad("", "", "", "L1",nMNo);
 					g_objInspector.Set_LotStart(gData.sMZIDElevLoad[gData.nSlotNoFeeder-1], nMNo, gData.nCtZigTotalCnt[eMZ::Ready] , gData.nLensTotalCnt[eMZ::Ready], m_pEquipData->sModelName);
 				}
@@ -2866,7 +2869,7 @@ BOOL CSequenceMain::FeederRun()
 		else 
 		{
 			if(gData.nCtZigCnt[nMNo-1] == 0)
-			{
+			{				
 				g_objInspector.Set_RecipeLoad("", "", "", "L1",nMNo);
 				g_objInspector.Set_LotStart(gData.sMZIDElevLoad[gData.nSlotNoFeeder-1], nMNo, gData.nCtZigTotalCnt[eMZ::Ready] , gData.nLensTotalCnt[eMZ::Ready], m_pEquipData->sModelName);
 			}			
@@ -2883,7 +2886,10 @@ BOOL CSequenceMain::FeederRun()
 	case 96:
 		if(gData.bRcpChange[eVision::TC] && gData.bRcpChange[eVision::BC] && gData.bRcpChange[eVision::T2] )
 		{
-			gData.sVModel[nMNo-1] = m_sRecipe;
+			if(gData.nCtZigCnt[nMNo-1] == 1)
+			{
+				gData.sVModel[nMNo-1] = m_sRecipe;
+			}
 			m_nFeederCase = 85; m_nFeederLoop.Set_LoopTime(10000);	
 		}
 		break;
@@ -5024,7 +5030,11 @@ BOOL CSequenceMain::UnloadConveyorRun()
 		if(nDetectCnt[5] > 8)
 		{			
 			for(int i = 0; i < 6; i++) nDetectCnt[i] = 0;		
-		}				
+		}		
+		else if(GetTickCount() - dwTick > 15000 )
+		{	
+			m_nUnloadConveyorCase++;m_nUnloadConveyorLoop.Set_LoopTime(30000);
+		}
 		break;
 	case 4:
 		if(gData.bAgingMode || gData.bSimulMode)
