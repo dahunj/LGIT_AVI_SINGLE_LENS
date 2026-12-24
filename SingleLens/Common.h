@@ -52,7 +52,7 @@ public:
 	BOOL Check_Position(int nAxis, int nMoveIdx, double dRange = 0.1);
 	void Move_Position(int nAxis, int nMoveIdx);
 
-	void Show_Error(int nErrNo);
+	void Show_Error(int nErrNo, CString detail = "");
 	void Set_ErrorSubMessage(CString sErrSubMsg);
 	void Show_Alarm(CString sMsg, int nState=4, BOOL bOn=TRUE);
 	int Show_MsgBox(int nBtnCnt, CString sMsg);

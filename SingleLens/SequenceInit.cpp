@@ -272,14 +272,14 @@ BOOL CSequenceInit::Initial_MainInit()
 // 1. (Error : 1100)
 BOOL CSequenceInit::Initial_Conveyor()
 {
-	switch (m_niMZElevCase)
+	switch (m_niConveyorCase)
 	{
 	case 0:
 		return TRUE;
 	case 1:
 		g_objCommon.Set_LoadCVStop();
 		g_objCommon.Set_UnloadCVStop();
-		g_objLogFile.Save_HandlerLog("[Initial Sequence] - MZ Elevator Complete");
+		g_objLogFile.Save_HandlerLog("[Initial Sequence] - Conveyor Complete");
 		m_niConveyorCase = 90; m_tiConveyorLoop.Set_LoopTime(65000);
 		break;
 	case 90:
@@ -861,7 +861,8 @@ BOOL CSequenceInit::Initial_MarkUnit()
 		{
 			g_objLogFile.Save_HandlerLog("[Initial Sequence] - Marker Complete");
 			m_niMarkUnitCase = 90; m_tiMarkUnitLoop.Set_LoopTime(5000);
-		}		
+		}
+		break;
 
 	case 90:	// Initial Complete
 		m_tiMarkUnitLoop.Set_LoopTime(5000);
@@ -869,8 +870,8 @@ BOOL CSequenceInit::Initial_MarkUnit()
 	}
 
 	// 1. (Error : 1800)
-	if (m_tiBtmInspectorLoop.Over_LoopTime()) {
-		g_objCommon.Show_Error(1800 + m_niBtmInspectorCase);
+	if (m_tiMarkUnitLoop.Over_LoopTime()) {
+		g_objCommon.Show_Error(1800 + m_niMarkUnitCase);
 		return FALSE;
 	}
 

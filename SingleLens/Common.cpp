@@ -164,7 +164,7 @@ void CCommon::Move_Position(int nAxis, int nMoveIdx)
 	g_objAJinAXL.Move_Absolute(nAxis, dMovePos);
 }
 
-void CCommon::Show_Error(int nErrNo)
+void CCommon::Show_Error(int nErrNo, CString detail)
 {
 	g_csShowError.Lock();
 	if (!g_dlgError.IsWindowVisible() && !g_dlgAlarm.IsWindowVisible()) 
@@ -175,6 +175,7 @@ void CCommon::Show_Error(int nErrNo)
 			for(int j = 0; j < 10; j++) gLot.nErrorCountZig[i][j]++;
 		}
 
+		if (!detail.IsEmpty()) g_dlgError.Set_ErrorSubMessage(detail);
 		g_dlgError.Set_ErrorNumber(nErrNo);
 		g_dlgError.ShowWindow(SW_SHOW);
 	}

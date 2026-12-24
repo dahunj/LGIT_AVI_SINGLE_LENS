@@ -491,7 +491,12 @@ void CInspector::Get_ErrorRequest(int nVPc, CString sErrNo, CString sErrMsg)
 	int nErrNo = atoi(sErrNo);
 
 	int nMode = theApp.Get_MainMode();
-	if (nMode == MODE_WORK || nMode == MODE_OPERATOR) g_objCommon.Show_Error(nErrNo);
+	if (nMode == MODE_WORK || nMode == MODE_OPERATOR)
+	{
+		CString detail;
+		detail.Format(" [Vision PC %d] %s", nVPc, (LPCTSTR)sErrMsg);
+		g_objCommon.Show_Error(nErrNo, detail);
+	}
 	
 }
 

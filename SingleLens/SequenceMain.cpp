@@ -2236,7 +2236,7 @@ BOOL CSequenceMain::FeederRun()
 		{
 			g_objInspector.Set_LotStart(gData.sMZIDElevLoad[gData.nSlotNoFeeder-1], nMNo, gData.nCtZigTotalCnt[eMZ::Load] , gData.nLensTotalCnt[eMZ::Load], m_pEquipData->sModelName);
 		}
-		m_nFeederCase = 92; m_nMZElevLoop.Set_LoopTime(5000);		
+		m_nFeederCase = 92; m_nFeederLoop.Set_LoopTime(5000);
 		break;
 	case 75:
 		if(m_pEquipData->bUseMES && gMes.bTrayIDConfirm)
@@ -2903,7 +2903,7 @@ BOOL CSequenceMain::FeederRun()
 		{
 			g_objInspector.Set_LotStart(gData.sMZIDElevLoad[gData.nSlotNoFeeder-1], nMNo, gData.nCtZigTotalCnt[eMZ::Ready] , gData.nLensTotalCnt[eMZ::Ready], m_pEquipData->sModelName);
 		}
-		m_nFeederCase = 95; m_nMZElevLoop.Set_LoopTime(5000);		
+		m_nFeederCase = 95; m_nFeederLoop.Set_LoopTime(5000);
 		break;
 
 	case 85:

@@ -150,11 +150,14 @@ void CErrorDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 		m_stcErrNo.SetWindowText(strErrCode);
 		
 		CIniFileCS INI(gsCurrentDir + "\\System\\ErrorList.ini");
-		if (!INI.Check_File()) 
-		{ 
-			AfxMessageBox("ErrorList.ini File Not Found!!!"); return;
-		}
-		strErrMsg = INI.Get_String("ERROR", strErrNo, "");
+		if (INI.Check_File())
+			strErrMsg = INI.Get_String("ERROR", strErrNo, "");
+		else
+			strErrMsg = "System\\ErrorList.ini 파일을 찾을 수 없습니다.";
+
+		strErrMsg.Trim();
+		if (strErrMsg.IsEmpty())
+			strErrMsg.Format("미등록 오류 [%04d] ErrorList.ini의 오류 설명을 확인해 주시기 바랍니다.", m_nErrNo);
 
 		CString strErrPick = "";	
 
@@ -164,12 +167,11 @@ void CErrorDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 		if (m_nErrNo == 4605 || m_nErrNo == 4905 // vision 
 			|| m_nErrNo == 3472  || m_nErrNo == 3482 //MGZ Barcode Retry 
 			|| m_nErrNo == 3773 || m_nErrNo == 3783  //Tray Barcode Retry 
-			|| m_nErrNo == 3474
 			|| m_nErrNo == 3473 || m_nErrNo == 3483 			
 			|| m_nErrNo == 3476 || m_nErrNo == 3486 //MES
 			|| m_nErrNo == 3775 || m_nErrNo == 3785 //MES
-			|| m_nErrNo == 4093 || m_nErrNo == 4096
-			|| m_nErrNo == 4092 || m_nErrNo == 4095
+			|| m_nErrNo == 3793 || m_nErrNo == 3796
+			|| m_nErrNo == 3792 || m_nErrNo == 3795
 			) 
 		{
 			m_btnErrRetry.EnableWindow(TRUE);
@@ -206,7 +208,7 @@ void CErrorDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 			int nCase = g_objSequenceMain.Get_MainRunCase(AUTO_MZ_ELEVATOR);
 			if(nCase == 91)
 			{
-				m_strErrSubMsg.Format(", Fail - LotID : %s, Code: %s, Text: %s", gMes.sHostUldMGZID,gMes.sHostCancelCode, gMes.sHostCancelText);
+				m_strErrSubMsg.Format(", Fail - MZID : %s, Code: %s, Text: %s", gMes.sHostUldMGZID,gMes.sHostCancelCode, gMes.sHostCancelText);
 				m_btnErrRetry.EnableWindow(TRUE);
 				m_btnErrRetry.ShowWindow(SW_SHOW);
 			}
@@ -461,18 +463,17 @@ void CErrorDlg::OnBnClickedBtnErrRetry()
 
 	switch (m_nErrNo) 
 	{
-	case 4093:
-		g_objSequenceMain.Set_MainRunCase(AUTO_MZ_ELEVATOR, 94);
+	case 3792:
+	case 3793:
+	case 3795:
+	case 3796:
+		if (g_objSequenceMain.Get_MainRunCase(AUTO_FEEDER) != m_nErrNo - 3700)
+		{
+			AfxMessageBox("Feeder 단계가 변경되었습니다. 현재 장비 상태를 확인해 주시기 바랍니다.");
+			return;
+		}
+		g_objSequenceMain.Set_MainRunCase(AUTO_FEEDER, m_nErrNo <= 3793 ? 94 : 97);
 		break;
-	case 4096:
-		g_objSequenceMain.Set_MainRunCase(AUTO_MZ_ELEVATOR, 97);
-		break;
-	case 4092:
-		g_objSequenceMain.Set_MainRunCase(AUTO_MZ_ELEVATOR, 94);
-		break;
-	case 4095:
-		g_objSequenceMain.Set_MainRunCase(AUTO_MZ_ELEVATOR, 97);
-		break;	
 	case 4605:
 		g_objSequenceMain.Set_MainRunCase(AUTO_TOP_INSPECT, 3);
 		break;
